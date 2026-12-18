@@ -193,7 +193,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <section id="papas" aria-label="Zona papás">
   <div class="wrap">
     <div id="guardado"><h2>Zona papás</h2><span class="estado" id="estado"></span><button class="btn" id="cerrarPapas" style="font-size:20px;min-height:52px">Volver al cuento</button></div>
-    <p class="help">Todo se guarda en esta tablet. El narrador ya tiene voz; cada personaje dice sus frases con su propia voz. Pulsa «Enviar por WhatsApp» y a esa persona le llegará un enlace para grabar sus frases desde el móvil. Cuando te mande los audios, súbelos aquí.</p>
+    <p class="help">Todo se guarda en esta tablet. El narrador ya tiene voz (en castellano); cada personaje dice sus frases en catalán con su propia voz. Pulsa «Enviar por WhatsApp» y a esa persona le llegará un enlace para grabar sus frases desde el móvil. Cuando te mande los audios, súbelos aquí.</p>
     <h3>La protagonista</h3>
     <div id="ninaBox"></div>
     <h3>Personajes</h3>
@@ -300,13 +300,13 @@ const COLORS=['#ffc83d','#ff8fb1','#7fe0a8','#8fb8ff','#ffb36b','#c9a3ff','#5ad1
 
 /* ---------- frases de los personajes ---------- */
 const LINES={
- hola:{label:'Saludo (lo usa el juego «¿Quién habla?»)',def:c=>`¡Hola, Gina! ¡Soy ${c.name}!`,when:()=>true},
- voy:{label:'Cuando Gina le elige',def:()=>'¡Yo voy contigo, Gina! ¡Vamos a encontrar esos trocitos!',when:c=>c.acompanar||c.ayudar},
- bravo:{label:'Cuando Gina encuentra un trocito',def:()=>'¡Muy bien, Gina! ¡Eres una exploradora increíble!',when:c=>c.acompanar||c.ayudar},
- guia:{label:'Al principio (es el guía)',def:()=>'¡Gina, Gina! ¿Has visto eso? ¡La estrella se ha caído! Si no encontramos los cuatro trocitos antes de que salga el sol, esta Navidad no habrá estrella. ¿Me ayudas?',when:c=>c.papel==='guia'},
- guardian:{label:'En el castillo (es el guardián)',def:()=>'¡Alto! ¿Quién va? Ay, hola, Gina… Es que soy un poco despistado y se me ha olvidado quién es quién. ¿Me ayudas?',when:c=>c.papel==='guardian'},
- fin_guia:{label:'Al final (es el guía)',def:()=>'¡Lo conseguimos, Gina! ¡Eres la mejor buscadora de estrellas del mundo!',when:c=>c.papel==='guia'},
- navidad:{label:'En la fiesta final',def:()=>'¡Feliz Navidad, Gina! ¡Te quiero muchísimo!',when:()=>true}
+ hola:{label:'Saludo (lo usa el juego «¿Quién habla?»)',def:c=>`Hola, Gina! Sóc ${c.name}!`,when:()=>true},
+ voy:{label:'Cuando Gina le elige',def:()=>'Jo vinc amb tu, Gina! Anem a trobar aquests trossets!',when:c=>c.acompanar||c.ayudar},
+ bravo:{label:'Cuando Gina encuentra un trocito',def:()=>'Molt bé, Gina! Ets una exploradora increïble!',when:c=>c.acompanar||c.ayudar},
+ guia:{label:'Al principio (es el guía)',def:()=>"Gina, Gina! Has vist això? L'estrella ha caigut! Si no trobem els quatre trossets abans que surti el sol, aquest Nadal no hi haurà estrella. M'ajudes?",when:c=>c.papel==='guia'},
+ guardian:{label:'En el castillo (es el guardián)',def:()=>"Atureu-vos! Qui hi ha? Ai, hola, Gina… És que sóc una mica despistat i m'he oblidat de qui és qui. M'ajudes?",when:c=>c.papel==='guardian'},
+ fin_guia:{label:'Al final (es el guía)',def:()=>"Ho hem aconseguit, Gina! Ets la millor buscadora d'estrelles del món!",when:c=>c.papel==='guia'},
+ navidad:{label:'En la fiesta final',def:()=>"Bon Nadal, Gina! T'estimo moltíssim!",when:()=>true}
 };
 const lineText=(c,k)=>(c.lines&&c.lines[k])||LINES[k].def(c);
 const linesFor=c=>Object.keys(LINES).filter(k=>LINES[k].when(c));
@@ -363,10 +363,10 @@ let sound=true,tok=0,curStop=null;
 const missing=new Set();
 function stopAll(){tok++;if(curStop){const f=curStop;curStop=null;f()}try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.face.talk').forEach(f=>f.classList.remove('talk'))}
 function playUrl(u){return new Promise(res=>{if(!sound)return res('ok');let done=false;const fin=v=>{if(done)return;done=true;if(curStop===stop)curStop=null;res(v)};const a=new Audio(u);const stop=()=>{try{a.pause()}catch(e){}fin('stop')};curStop=stop;a.onended=()=>fin('ok');a.onerror=()=>fin('err');a.play().catch(e=>fin(e&&e.name==='NotAllowedError'?'stop':'err'))})}
-function say(t,pitch=1){return new Promise(res=>{if(!sound||!t||!('speechSynthesis' in window))return res();let done=false;const fin=()=>{if(!done){done=true;res()}};try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;u.pitch=pitch;const v=speechSynthesis.getVoices().find(v=>/^es[-_]ES/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.onend=fin;u.onerror=fin;curStop=()=>{try{speechSynthesis.cancel()}catch(e){}fin()};speechSynthesis.speak(u);setTimeout(fin,t.length*110+2500)}catch(e){fin()}})}
+function say(t,pitch=1,lang='es'){return new Promise(res=>{if(!sound||!t||!('speechSynthesis' in window))return res();let done=false;const fin=()=>{if(!done){done=true;res()}};try{const u=new SpeechSynthesisUtterance(t);u.lang=lang==='ca'?'ca-ES':'es-ES';u.rate=.95;u.pitch=pitch;const vs=speechSynthesis.getVoices();const v=lang==='ca'?(vs.find(v=>/^ca/i.test(v.lang))||vs.find(v=>/^es[-_]ES/i.test(v.lang))):(vs.find(v=>/^es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang)));if(v)u.voice=v;u.onend=fin;u.onerror=fin;curStop=()=>{try{speechSynthesis.cancel()}catch(e){}fin()};speechSynthesis.speak(u);setTimeout(fin,t.length*110+2500)}catch(e){fin()}})}
 async function playN(id){if(!missing.has(id)){const r=await playUrl('audio/'+id+'.mp3');if(r!=='err')return;missing.add(id)}await say(NT[id]||'')}
 async function playC(c,k){const f=document.querySelector(`#scene .face[data-f="${c.id}"]`);f&&f.classList.add('talk');
-  const u=media['voz:'+c.id+':'+k];let r='err';if(u)r=await playUrl(u);if(r==='err')await say(lineText(c,k),1+((cfg.chars.indexOf(c)%3)-1)*.15);f&&f.classList.remove('talk')}
+  const u=media['voz:'+c.id+':'+k];let r='err';if(u)r=await playUrl(u);if(r==='err')await say(lineText(c,k),1+((cfg.chars.indexOf(c)%3)-1)*.15,'ca');f&&f.classList.remove('talk')}
 async function playR(i){const H=cfg.hunts[i];if(H.room!=='otro')return playN('r_'+H.room);await say(roomText(i))}
 async function playSeq(seq){stopAll();const my=tok;if(!sound)return;
   for(const it of seq){if(my!==tok)return;if(it.n)await playN(it.n);else if(it.c)await playC(it.c,it.k);else if(it.r!==undefined)await playR(it.r);else if(it.wait)await wait(it.wait)}}
@@ -568,7 +568,7 @@ async function setVoice(id,k,file){try{await mput('voz:'+id+':'+k,await normVoic
 const b64u=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function recLink(c){const base=location.href.replace(/[#?].*$/,'').replace(/index\.html$/,'').replace(/\/?$/,'/')+'grabar.html';
   return base+'#'+b64u(JSON.stringify({n:c.name,id:c.id,l:linesFor(c).map(k=>[k,lineText(c,k)])}))}
-function waLink(c){const msg=`¡Hola! Estoy preparando un cuento de Navidad para Gina y tú sales en él. ¿Me ayudas a ponerle tu voz? Entra en este enlace, graba tus frases (es muy fácil, son ${linesFor(c).length}) y pulsa «Enviar a Marc»:\n${recLink(c)}`;return 'https://wa.me/?text='+encodeURIComponent(msg)}
+function waLink(c){const msg=`Hola! Estic preparant un conte de Nadal per a la Gina i tu hi surts. M'ajudes a posar-hi la teva veu? Entra en aquest enllaç, grava les teves frases (és molt fàcil, són ${linesFor(c).length}) i prem «Enviar a en Marc»:\n${recLink(c)}`;return 'https://wa.me/?text='+encodeURIComponent(msg)}
 function charCard(c){const ls=linesFor(c);const done=ls.filter(k=>media['voz:'+c.id+':'+k]).length;
   return `<div class="pcard" data-id="${esc(c.id)}"><div class="ptop"><label class="fotobtn">${face(c.id,84)}<small>Foto</small><input type="file" accept="image/*" hidden data-foto></label>
    <div class="f"><input type="text" data-name value="${esc(c.name)}" aria-label="Nombre">

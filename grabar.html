@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Graba tu voz para el cuento de Gina</title>
+<title>Grava la teva veu per al conte de la Gina</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--sky:#131c45;--card:#1d2864;--gold:#ffc83d;--goldd:#c48f00;--pink:#ff5c8a;--green:#4cd48a;--ink:#fff8ea;--mute:#c9cdf0}
@@ -28,10 +28,10 @@ button{font:inherit;border:0;border-radius:999px;min-height:52px;padding:8px 22p
 </head>
 <body>
 <main>
-  <h1 id="titulo">Graba tu voz</h1>
-  <p class="help">Estamos preparando un cuento de Navidad para Gina y tú sales en él. Lee cada frase en voz alta, con mucha alegría, como si se lo contaras a ella. Toca «Grabar», di la frase y toca «Parar». Si no te gusta, vuelve a grabarla.</p>
+  <h1 id="titulo">Grava la teva veu</h1>
+  <p class="help">Estem preparant un conte de Nadal per a la Gina i tu hi surts. Llegeix cada frase en veu alta, amb molta alegria, com si li expliquessis a ella. Prem «Gravar», digues la frase i prem «Aturar». Si no t'agrada, torna-la a gravar.</p>
   <div id="lista"></div>
-  <button class="big" id="enviar" hidden>Enviar a Marc</button>
+  <button class="big" id="enviar" hidden>Enviar a en Marc</button>
   <p class="help" id="estado" style="margin-top:12px"></p>
   <div class="dl" id="dl"></div>
 </main>
@@ -41,26 +41,26 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let data=null;
 try{let s=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))))}catch(e){}
-if(!data||!Array.isArray(data.l)){$('#lista').innerHTML='<p>Este enlace no está completo. Pide a Marc que te lo vuelva a enviar.</p>'}
+if(!data||!Array.isArray(data.l)){$('#lista').innerHTML='<p>Aquest enllaç no està complet. Demana a en Marc que te’l torni a enviar.</p>'}
 else{
-  $('#titulo').textContent=`Hola, ${data.n}`;
+  $('#titulo').textContent=`Hola, ${data.n}!`;
   const rec={};let mr=null,chunks=[],curK=null,stream=null;
   const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
   const ext=mime.includes('mp4')?'m4a':'webm';
   $('#lista').innerHTML=data.l.map(([k,t],i)=>`<div class="card" data-k="${esc(k)}"><span class="n">Frase ${i+1} de ${data.l.length}</span><p class="txt">«${esc(t)}»</p>
-    <div class="row"><button class="rec">Grabar</button><button class="play" hidden>Escuchar</button><span class="st"></span></div></div>`).join('');
-  const upd=()=>{const n=Object.keys(rec).length;$('#enviar').hidden=n===0;$('#enviar').textContent=n===data.l.length?'Enviar a Marc':`Enviar a Marc (${n} de ${data.l.length})`};
-  async function start(k,card){try{stream=stream||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){$('#estado').textContent='Necesito permiso para usar el micrófono. Revisa los permisos del navegador y vuelve a intentarlo.';return}
+    <div class="row"><button class="rec">Gravar</button><button class="play" hidden>Escoltar</button><span class="st"></span></div></div>`).join('');
+  const upd=()=>{const n=Object.keys(rec).length;$('#enviar').hidden=n===0;$('#enviar').textContent=n===data.l.length?'Enviar a en Marc':`Enviar a en Marc (${n} de ${data.l.length})`};
+  async function start(k,card){try{stream=stream||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){$('#estado').textContent='Necessito permís per fer servir el micròfon. Revisa els permisos del navegador i torna-ho a provar.';return}
     chunks=[];curK=k;mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
     mr.onstop=()=>{const blob=new Blob(chunks,{type:mr.mimeType||mime||'audio/webm'});rec[curK]=blob;const c=document.querySelector(`.card[data-k="${curK}"]`);
-      c.querySelector('.play').hidden=false;c.querySelector('.st').innerHTML='<span class="ok">Grabada</span>';c.querySelector('.rec').textContent='Volver a grabar';upd()};
-    mr.start();const b=card.querySelector('.rec');b.textContent='Parar';b.classList.add('on')}
+      c.querySelector('.play').hidden=false;c.querySelector('.st').innerHTML='<span class="ok">Gravada</span>';c.querySelector('.rec').textContent='Tornar a gravar';upd()};
+    mr.start();const b=card.querySelector('.rec');b.textContent='Aturar';b.classList.add('on')}
   document.querySelectorAll('.card').forEach(card=>{const k=card.dataset.k;
     card.querySelector('.rec').onclick=()=>{if(mr&&mr.state==='recording'){const was=curK;mr.stop();document.querySelectorAll('.rec').forEach(b=>b.classList.remove('on'));if(was===k)return}start(k,card)};
     card.querySelector('.play').onclick=()=>{if(rec[k])new Audio(URL.createObjectURL(rec[k])).play()}});
   $('#enviar').onclick=async()=>{const files=Object.entries(rec).map(([k,b])=>new File([b],`estrella-${data.id}-${k}.${ext}`,{type:b.type}));
-    if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Mi voz para el cuento de Gina'});$('#estado').textContent='¡Gracias! Si no los has mandado a Marc, vuelve a tocar el botón.';return}catch(e){if(e.name==='AbortError')return}}
-    $('#estado').textContent='Tu móvil no deja enviarlos directamente. Descárgalos con estos enlaces y mándaselos a Marc por WhatsApp:';
+    if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'La meva veu per al conte de la Gina'});$('#estado').textContent="Gràcies! Si no els has enviat a en Marc, torna a prémer el botó.";return}catch(e){if(e.name==='AbortError')return}}
+    $('#estado').textContent="El teu mòbil no deixa enviar-los directament. Descarrega'ls amb aquests enllaços i envia'ls a en Marc per WhatsApp:";
     $('#dl').innerHTML=files.map(f=>`<p><a href="${URL.createObjectURL(f)}" download="${esc(f.name)}">${esc(f.name)}</a></p>`).join('')};
 }
 }
