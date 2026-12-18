@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#131c45">
+<title>La estrella perdida</title>
+<meta name="claude:search" content="Cuento interactivo para niños pequeños en el que la protagonista recupera los tres trocitos de una estrella caída en Navidad. Se juega en tablet: el cuento se lee en voz alta, se eligen caminos tocando caras de la familia, hay minijuegos y una búsqueda del tesoro por casa con tarjetas QR. Ilustraciones nocturnas con cielo azul y estrellas doradas. También llamado cuento personalizado, aventura familiar o juego de pistas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#131c45;--sky2:#22307a;--card:#1d2864;--gold:#ffc83d;--goldd:#c48f00;--pink:#ff5c8a;--aqua:#5ad1ff;--ink:#fff8ea;--mute:#c9cdf0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:18px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:#2a1d00;border:0;border-radius:999px;padding:12px 34px;min-height:64px;font-size:26px;font-weight:800;box-shadow:0 6px 0 var(--goldd);cursor:pointer;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--goldd)}
+.btn:focus-visible,button:focus-visible{outline:4px solid var(--aqua);outline-offset:3px}
+.ghost{background:transparent;color:var(--ink);box-shadow:none;border:3px solid #ffffff55;font-size:20px;min-height:52px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;max-width:1100px;margin:0 auto;flex-wrap:wrap}
+header h1{font-size:30px;margin:0;line-height:1.05;flex:1;color:var(--gold)}
+.trozos{display:flex;gap:6px}
+.trozos svg{width:34px;height:34px}
+.icon{background:#ffffff18;border:0;color:var(--ink);border-radius:999px;min-height:48px;min-width:48px;padding:0 16px;cursor:pointer;font-size:16px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.icon svg{width:24px;height:24px}
+</style>
+<header>
+  <h1>La estrella perdida</h1>
+  <div class="trozos" id="trozos" aria-label="Trocitos encontrados"></div>
+  <button class="icon" id="sonido" aria-label="Sonido"></button>
+  <button class="icon" id="abrirPapas">Zona papás</button>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
+#scene{position:relative;height:clamp(250px,50vh,540px);border-radius:30px;overflow:hidden;background:var(--sky2)}
+#scene>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.who{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:0 10px}
+.face{border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:800;color:#2a1d00;border:5px solid #fff;box-shadow:0 6px 18px #0007;flex:none}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.who .face{animation:bob 2.4s ease-in-out infinite}
+.who .face:nth-child(2){animation-delay:.4s}.who .face:nth-child(3){animation-delay:.8s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+#texto{font-size:clamp(21px,2.6vw,27px);line-height:1.35;margin:18px 4px 6px;max-width:62ch}
+.textrow{display:flex;gap:12px;align-items:flex-start}
+.textrow #texto{flex:1}
+#repetir{margin-top:20px}
+#acciones{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:14px}
+.choice{background:var(--card);border:4px solid #ffffff30;border-radius:28px;padding:14px 18px 10px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:24px;font-weight:800;min-width:170px}
+.choice:active{transform:scale(.97)}
+.choice svg.pic{width:190px;height:120px;border-radius:18px}
+.tapitem{position:absolute;width:92px;height:92px;border:0;background:none;padding:0;cursor:pointer;animation:float 3s ease-in-out infinite}
+.tapitem svg{width:100%;height:100%;filter:drop-shadow(0 0 12px #fff8)}
+.tapitem.pop{animation:pop .35s forwards}
+@keyframes float{50%{transform:translateY(-14px) rotate(8deg)}}
+@keyframes pop{to{transform:scale(1.8);opacity:0}}
+.contador{font-size:44px;font-weight:800;color:var(--gold)}
+.q{font-size:32px;font-weight:800;width:100%;text-align:center;margin:0}
+.faces{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+.facebtn{background:none;border:0;padding:6px;cursor:pointer;border-radius:50%}
+.facebtn.mal{animation:shake .4s}
+.facebtn.bien .face{border-color:var(--gold);box-shadow:0 0 0 8px var(--gold)}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.hunt{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.hunt .shape{width:120px;height:120px;filter:drop-shadow(0 0 16px #fff6)}
+.hunt .lugar{font-size:30px;font-weight:800;color:var(--gold);margin:0}
+.msg{font-size:22px;min-height:1.4em;margin:0}
+.shapes{display:flex;gap:18px}
+.shapes button{background:var(--card);border:4px solid #ffffff30;border-radius:24px;width:120px;height:120px;padding:12px;cursor:pointer}
+.shapes svg{width:100%;height:100%}
+#fiesta{position:fixed;inset:0;display:none;place-items:center;background:#0b1030dd;z-index:40;text-align:center}
+#fiesta.on{display:grid}
+#fiesta svg{width:min(60vw,320px);animation:spin 1.6s ease-out}
+#fiesta p{font-size:44px;font-weight:800;color:var(--gold);margin:0}
+@keyframes spin{from{transform:scale(.2) rotate(-200deg);opacity:0}}
+.fall{animation:fall 2.2s ease-in forwards}
+@keyframes fall{0%{transform:translate(0,0)}80%{transform:translate(-260px,250px)}100%{transform:translate(-260px,250px) scale(1.6);opacity:0}}
+.nota{font-size:14px;color:var(--mute);text-align:center;margin-top:26px}
+</style>
+<main>
+  <div id="scene" aria-hidden="true"></div>
+  <div class="textrow">
+    <p id="texto"></p>
+    <button class="icon" id="repetir" aria-label="Escuchar otra vez"></button>
+  </div>
+  <div id="acciones"></div>
+  <p class="nota">Los nombres de la familia son de ejemplo: cámbialos, pon fotos y voces en «Zona papás».</p>
+</main>
+<div id="fiesta"><div><svg viewBox="0 0 100 100"><polygon fill="#ffc83d" points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38"/></svg><p id="fiestaTxt"></p></div></div>
+
+<style>
+#papas{position:fixed;inset:0;background:var(--sky);overflow:auto;z-index:50;display:none;padding:18px}
+#papas.on{display:block}
+#papas .wrap{max-width:1000px;margin:0 auto}
+#papas h2{font-size:34px;margin:0 0 4px;color:var(--gold);line-height:1.1}
+#papas h3{font-size:24px;margin:26px 0 8px}
+#papas p.help{color:var(--mute);margin:0 0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.pcard{background:var(--card);border-radius:22px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.pcard .rol{font-size:14px;color:var(--mute);margin:0}
+.pcard input[type=text],#papas select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid #ffffff30;background:#0e1538;color:var(--ink);min-height:44px}
+.fotobtn{cursor:pointer;position:relative}
+.fotobtn small{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a1d00;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800;white-space:nowrap}
+.voz{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:15px}
+.mini{background:#ffffff1c;color:var(--ink);border:0;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px;font-weight:700}
+.estado{font-size:14px;color:var(--mute)}
+.lugarrow{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+.lugarrow svg{width:56px;height:56px}
+@media(max-width:600px){.lugarrow{grid-template-columns:56px minmax(0,1fr)}.lugarrow input{grid-column:2}}
+#guardado{position:sticky;top:0;background:var(--sky);padding:8px 0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+<section id="papas" aria-label="Zona papás">
+  <div class="wrap">
+    <div id="guardado"><h2>Zona papás</h2><span class="estado" id="estado"></span><button class="btn" id="cerrarPapas" style="font-size:20px;min-height:52px">Volver al cuento</button></div>
+    <p class="help">Todo se guarda solo. Las fotos se ven en el cuento y las voces suenan cuando aparece cada persona: graba con el móvil un mensaje corto (por ejemplo «¡Hola, cariño, soy la yaya!») y súbelo aquí.</p>
+    <h3>La protagonista</h3>
+    <div class="grid" id="ninaBox"></div>
+    <h3>La familia y los amigos</h3>
+    <p class="help">El primero hace de guía. Los dos siguientes son los que ella elige para acompañarla. Los dos últimos son los que llama al final para pedir ayuda.</p>
+    <div class="grid" id="charsBox"></div>
+    <h3>Dónde escondes las tarjetas</h3>
+    <p class="help">Imprime las tres tarjetas del PDF (luna, corazón y estrella) y escóndelas donde digas aquí. El cuento le dirá a dónde tiene que ir.</p>
+    <div id="lugaresBox"></div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const PLACES=['dentro de la nevera','debajo de tu almohada','en el sofá, entre los cojines','en la bañera','detrás de la puerta de tu cuarto','en la caja de los juguetes','debajo de la mesa del comedor','debajo del árbol de Navidad','dentro de tus zapatillas','en la estantería de los cuentos'];
+const SHAPES=[{k:'luna',name:'la luna',color:'#ffc83d'},{k:'corazon',name:'el corazón',color:'#ff5c8a'},{k:'estrella',name:'la estrella',color:'#5ad1ff'}];
+const COLORS=['#ffc83d','#ff8fb1','#7fe0a8','#8fb8ff','#ffb36b','#c9a3ff','#5ad1ff'];
+const DEF={nina:{name:'Exploradora',photo:''},
+  chars:[['El guía','Papá'],['Para acompañarla (1)','Mamá'],['Para acompañarla (2)','Yaya'],['En el castillo','Avi'],['Para pedir ayuda (1)','Martina'],['Para pedir ayuda (2)','Profe Anna']].map(([rol,name])=>({rol,name,photo:'',voice:''})),
+  places:[PLACES[0],PLACES[1],PLACES[7]]};
+let cfg=JSON.parse(JSON.stringify(DEF));
+const voiceUrl={};
+try{const l=JSON.parse(localStorage.getItem('estrella-cfg')||'null');if(l)cfg=merge(l)}catch(e){}
+function merge(d){const c=JSON.parse(JSON.stringify(DEF));if(d.nina)Object.assign(c.nina,d.nina);(d.chars||[]).forEach((x,i)=>{if(c.chars[i])Object.assign(c.chars[i],x,{rol:c.chars[i].rol})});if(Array.isArray(d.places))d.places.forEach((p,i)=>{if(i<3&&p)c.places[i]=p});return c}
+
+const shapeSvg=(k,color)=>{const p={luna:'<path d="M66 8A44 44 0 1 0 92 74 36 36 0 1 1 66 8Z"/>',corazon:'<path d="M50 90C15 64 4 46 4 32 4 14 18 6 30 6c10 0 17 6 20 14 3-8 10-14 20-14 12 0 26 8 26 26 0 14-11 32-46 58Z"/>',estrella:'<polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38"/>'}[k];return `<svg class="shape" viewBox="0 0 100 100" fill="${color}">${p}</svg>`};
+const speakerSvg='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const muteSvg='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+function person(i){return i==='n'?cfg.nina:cfg.chars[i]}
+function face(i,size){const p=person(i);const col=i==='n'?'#ffc83d':COLORS[(i+1)%COLORS.length];
+  const inner=p.photo?`<img src="${esc(p.photo)}" alt="">`:`<span style="font-size:${Math.round(size*.42)}px">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</span>`;
+  return `<div class="face" style="width:${size}px;height:${size}px;background:${col}">${inner}</div>`}
+const N=()=>cfg.nina.name||'Exploradora';
+const C=i=>cfg.chars[i]?.name||'';
+
+/* ---------- fondos ---------- */
+function starsSvg(n,seed,h=260){let s=seed,out='';const r=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++)out+=`<circle cx="${(r()*800).toFixed(0)}" cy="${(r()*h).toFixed(0)}" r="${(r()*2.2+.6).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.4).toFixed(2)}"/>`;return out}
+function bg(kind,extra=''){
+  const defs=`<defs><linearGradient id="noche" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1440"/><stop offset="1" stop-color="#3a3f9a"/></linearGradient><linearGradient id="tarde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2470"/><stop offset=".7" stop-color="#d9708f"/><stop offset="1" stop-color="#ffb37a"/></linearGradient><radialGradient id="brillo"><stop offset="0" stop-color="#fff6c2"/><stop offset=".4" stop-color="#ffc83d" stop-opacity=".7"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></radialGradient></defs>`;
+  let b='';
+  if(kind==='cielo'){b=`<rect width="800" height="400" fill="url(#noche)"/>${starsSvg(70,3)}<circle cx="680" cy="80" r="44" fill="#fff4c9"/><circle cx="700" cy="68" r="40" fill="#141c4c" opacity=".0"/>
+    <path d="M0 330 L60 330 L60 290 L100 260 L140 290 L140 330 L200 330 L200 300 L250 270 L300 300 L300 330 L380 330 L380 280 L430 245 L480 280 L480 330 L560 330 L560 295 L610 265 L660 295 L660 330 L800 330 L800 400 L0 400Z" fill="#0a0f2e"/>
+    <rect x="80" y="298" width="16" height="16" fill="#ffd66b"/><rect x="415" y="290" width="18" height="18" fill="#ffd66b"/><rect x="270" y="304" width="14" height="14" fill="#ffd66b"/><rect x="600" y="300" width="16" height="16" fill="#ffd66b"/>`}
+  if(kind==='casa'){b=`<rect width="800" height="400" fill="#5b2a3c"/><rect y="300" width="800" height="100" fill="#3b1a26"/><rect x="90" y="60" width="220" height="170" rx="10" fill="#0d1440"/>${'<g>'+starsSvg(14,7,160).replace(/cx="(\d+)"/g,(m,x)=>`cx="${100+(+x)%200}"`).replace(/cy="(\d+)"/g,(m,y)=>`cy="${70+(+y)%150}"`)+'</g>'}<path d="M90 145h220M200 60v170" stroke="#5b2a3c" stroke-width="10"/>
+    <polygon points="600,40 520,200 680,200" fill="#1f7a4d"/><polygon points="600,100 500,290 700,290" fill="#17663f"/><rect x="585" y="290" width="30" height="30" fill="#6b3b1f"/>
+    <circle cx="560" cy="180" r="9" fill="#ff5c8a"/><circle cx="640" cy="160" r="9" fill="#ffc83d"/><circle cx="600" cy="240" r="9" fill="#5ad1ff"/><circle cx="545" cy="262" r="9" fill="#ffc83d"/><circle cx="655" cy="255" r="9" fill="#ff5c8a"/>
+    <rect x="520" y="300" width="50" height="38" fill="#ff5c8a"/><rect x="540" y="300" width="10" height="38" fill="#ffc83d"/><rect x="630" y="306" width="44" height="32" fill="#5ad1ff"/>`}
+  if(kind==='bosque'){b=`<rect width="800" height="400" fill="url(#noche)"/>${starsSvg(50,11,200)}<path d="M0 300 Q200 260 400 295 T800 285 V400 H0Z" fill="#eef3ff"/>`+
+    [[60,300,1],[170,280,1.3],[300,300,.9],[520,290,1.2],[650,300,1],[740,285,1.4]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><polygon points="0,-150 -55,-40 55,-40" fill="#145c3a"/><polygon points="0,-110 -65,0 65,0" fill="#0f4d30"/><polygon points="0,-150 -30,-90 30,-90" fill="#fff" opacity=".85"/><rect x="-8" y="0" width="16" height="20" fill="#4a2b16"/></g>`).join('')}
+  if(kind==='playa'){b=`<rect width="800" height="400" fill="url(#tarde)"/>${starsSvg(25,5,120)}<circle cx="400" cy="230" r="70" fill="#ffe08a"/><rect y="230" width="800" height="90" fill="#2f5fb3"/><path d="M0 250 q40 -10 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#9cc8ff" stroke-width="5" fill="none"/><path d="M0 280 q40 -10 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#9cc8ff" stroke-width="4" fill="none" opacity=".6"/><path d="M0 310 Q400 290 800 315 V400 H0Z" fill="#f3d39b"/>`}
+  if(kind==='castillo'){b=`<rect width="800" height="400" fill="url(#noche)"/>${starsSvg(60,17,220)}<circle cx="120" cy="80" r="38" fill="#fff4c9"/>
+    <g fill="#6b5fb5"><rect x="250" y="150" width="300" height="200"/><rect x="210" y="90" width="80" height="260"/><rect x="510" y="90" width="80" height="260"/><rect x="360" y="60" width="80" height="120"/></g>
+    <g fill="#ff5c8a"><polygon points="250,90 210,90 250,30 290,90"/><polygon points="550,90 510,90 550,30 590,90"/><polygon points="400,60 360,60 400,5 440,60"/></g>
+    <path d="M360 350 V280 a40 40 0 0 1 80 0 V350Z" fill="#2a1d55"/><g fill="#ffd66b"><rect x="235" y="140" width="22" height="30" rx="11"/><rect x="540" y="140" width="22" height="30" rx="11"/><rect x="389" y="90" width="22" height="30" rx="11"/><rect x="300" y="200" width="22" height="30" rx="11"/><rect x="478" y="200" width="22" height="30" rx="11"/></g><rect y="350" width="800" height="50" fill="#1e7a50"/>`}
+  if(kind==='final'){b=`<rect width="800" height="400" fill="url(#noche)"/>${starsSvg(90,23,400)}<circle cx="400" cy="150" r="150" fill="url(#brillo)"/><polygon fill="#ffc83d" points="400,60 424,128 496,128 438,170 460,238 400,196 340,238 362,170 304,128 376,128"/>`}
+  return `<svg class="bg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">${defs}${b}${extra}</svg>`}
+const pic=k=>bg(k).replace('class="bg"','class="pic"');
+
+/* ---------- voz ---------- */
+let sound=true,tts=null,tok=0,audioEl=null;
+(async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){tts=null}})();
+function stopAll(){try{tts?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(audioEl){audioEl.pause();audioEl=null}}
+async function speak(t){if(!sound||!t)return;try{if(tts){await tts.speak(t,{language:'es'});return}}catch(e){if(e&&e.code==='viewer_stopped')return}
+  if('speechSynthesis' in window){await new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.92;const v=speechSynthesis.getVoices().find(v=>/^es/.test(v.lang));if(v)u.voice=v;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,t.length*120+2000)}catch(e){res()}})}}
+function playVoice(i){return new Promise(res=>{const u=voiceUrl[i]||((cfg.chars[i]?.voice||'').startsWith('/_blob/')?cfg.chars[i].voice:'');if(!sound||!u)return res();try{audioEl=new Audio(u);audioEl.onended=res;audioEl.onerror=res;audioEl.play().catch(res)}catch(e){res()}})}
+async function narrate(text,who){const my=++tok;stopAll();await speak(text);for(const i of who){if(my!==tok)return;if(typeof i==='number')await playVoice(i)}}
+$('#sonido').onclick=()=>{sound=!sound;if(!sound)stopAll();drawSound()};
+const drawSound=()=>{$('#sonido').innerHTML=sound?speakerSvg:muteSvg};drawSound();
+$('#repetir').innerHTML=speakerSvg+'<span>Otra vez</span>';
+$('#repetir').onclick=()=>{const s=SC[cur]();narrate(s.text,s.who||[])};
+
+/* ---------- escenas ---------- */
+let st={trozos:0,comp:1,lugar:'bosque',ayuda:4},cur='inicio';
+const next=(label,to)=>el=>{el.innerHTML=`<button class="btn">${esc(label)}</button>`;el.firstChild.onclick=()=>go(to)};
+const choosePeople=(ids,key,to)=>el=>{el.innerHTML=ids.map(i=>`<button class="choice" data-i="${i}">${face(i,130)}<span>${esc(C(i))}</span></button>`).join('');
+  el.querySelectorAll('.choice').forEach(b=>b.onclick=async()=>{st[key]=+b.dataset.i;stopAll();await playVoice(st[key]);go(to)})};
+const SC={
+  inicio:()=>({bg:'cielo',who:['n'],text:`¡Hola, ${N()}! ¿Preparada para una aventura mágica?`,ui:el=>{el.innerHTML='<button class="btn">¡Empezar!</button>';el.firstChild.onclick=()=>{st={trozos:0,comp:1,lugar:'bosque',ayuda:4};go('s1')}}}),
+  s1:()=>({bg:'cielo',extra:'<g class="fall" style="transform-origin:640px 60px"><polygon fill="#ffc83d" points="640,30 650,52 674,52 655,66 662,90 640,76 618,90 625,66 606,52 630,52"/></g>',who:[],text:`Era la noche antes de Navidad. ${N()} miraba las estrellas por la ventana cuando, de repente… ¡zas! La estrella más brillante del cielo se cayó y se rompió en tres trocitos.`,ui:next('Seguir','s2')}),
+  s2:()=>({bg:'casa',who:[0],text:`${C(0)} llegó corriendo: «¡Tenemos que encontrar los tres trocitos antes de que salga el sol!». ¿Quién viene con vosotros: ${C(1)} o ${C(2)}?`,ui:choosePeople([1,2],'comp','s3')}),
+  s3:()=>({bg:'casa',who:[0,st.comp],text:`¡${C(st.comp)} se apunta! ¿Por dónde empezáis a buscar: por el bosque nevado o por la playa?`,ui:el=>{el.innerHTML=[['bosque','El bosque'],['playa','La playa']].map(([k,l])=>`<button class="choice" data-k="${k}">${pic(k)}<span>${l}</span></button>`).join('');el.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{st.lugar=b.dataset.k;go('s4')})}}),
+  s4:()=>({bg:st.lugar,who:[],text:st.lugar==='bosque'?'En el bosque caen copos de nieve mágicos. ¡Toca cinco copos para que brillen!':'En la playa hay conchas que brillan en la arena. ¡Toca cinco conchas!',ui:tapGame}),
+  s5:()=>({bg:st.lugar,who:[st.comp],text:`¡Qué bien! Debajo de ${st.lugar==='bosque'?'la nieve':'la última concha'} había una nota del duende Pistachín. ${C(st.comp)} la leyó: «El primer trocito lo he escondido en tu casa… ${cfg.places[0]}». ¡Corre a buscarlo!`,ui:hunt(0,'s6')}),
+  s6:()=>({bg:'castillo',who:[0,st.comp],text:`Con el primer trocito en la mano, llegasteis a un castillo. El guardia era muy despistado: ¡no se acordaba de quién era quién! ¿Le ayudas?`,ui:next('¡Sí, le ayudo!','s6b')}),
+  s6b:()=>({bg:'castillo',who:[],text:'Toca a la persona que te pide el guardia.',quiet:true,ui:findGame}),
+  s7:()=>({bg:'castillo',who:[3],text:`¡Bravo! El guardia abrió la puerta y allí estaba ${C(3)}, que os dijo en voz bajita: «El segundo trocito está… ${cfg.places[1]}». ¡Ve a buscarlo!`,ui:hunt(1,'s8')}),
+  s8:()=>({bg:'cielo',who:[0,st.comp],text:`¡Ya tenéis dos trocitos! Para el último hace falta ayuda. ¿A quién llamáis: a ${C(4)} o a ${C(5)}?`,ui:choosePeople([4,5],'ayuda','s9')}),
+  s9:()=>({bg:'cielo',who:[st.ayuda],text:`${C(st.ayuda)} llegó volando en un trineo: «¡Yo sé dónde está el último trocito! Está… ${cfg.places[2]}». ¡Corre, que ya casi es de día!`,ui:hunt(2,'fin')}),
+  fin:()=>{const ids=[0,1,2,3,4,5];const names=ids.map(C);const list=names.slice(0,-1).join(', ')+' y '+names.at(-1);
+    return {bg:'final',who:['n',...ids],small:true,text:`${N()} juntó los tres trocitos y… ¡la estrella volvió a brillar! Subió al cielo y, desde allí arriba, guiñó un ojo a ${list}. ¡Gracias por salvar la Navidad, ${N()}!`,ui:next('Jugar otra vez','inicio')}}
+};
+function go(id){cur=id;render(true)}
+function render(talk){const s=SC[cur]();
+  const size=s.small?Math.max(64,Math.min(100,Math.floor(($('#scene').clientWidth||600)/9))):130;
+  $('#scene').innerHTML=bg(s.bg,s.extra||'')+`<div class="who">${(s.who||[]).map(i=>face(i,size)).join('')}</div>`;
+  $('#texto').textContent=s.text;
+  const el=$('#acciones');el.innerHTML='';s.ui(el);drawTrozos();
+  if(talk&&!s.quiet)narrate(s.text,s.who||[]);
+  window.scrollTo({top:0,behavior:'smooth'})}
+function drawTrozos(){$('#trozos').innerHTML=SHAPES.map((sh,i)=>`<svg viewBox="0 0 100 100" fill="${i<st.trozos?'#ffc83d':'#ffffff30'}"><polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38"/></svg>`).join('')}
+
+/* minijuego: tocar 5 */
+const COPO='<svg viewBox="0 0 100 100" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M50 8v84M14 29l72 42M14 71l72-42M50 8l-10 10M50 8l10 10M50 92l-10-10M50 92l10-10"/></svg>';
+const CONCHA='<svg viewBox="0 0 100 100"><path d="M50 90 10 40a45 40 0 0 1 80 0Z" fill="#ffb3c9"/><path d="M50 90 22 30M50 90 40 18M50 90 60 18M50 90 78 30" stroke="#e0708f" stroke-width="5"/></svg>';
+const NUM=['uno','dos','tres','cuatro','cinco'];
+function tapGame(el){let n=0;const scene=$('#scene');el.innerHTML=`<span class="contador" id="cont">0 / 5</span>`;
+  for(let i=0;i<5;i++){const b=document.createElement('button');b.className='tapitem';b.setAttribute('aria-label','Tocar');b.innerHTML=st.lugar==='bosque'?COPO:CONCHA;
+    b.style.left=(6+i*18+Math.random()*6)+'%';b.style.top=(st.lugar==='bosque'?10+Math.random()*40:55+Math.random()*12)+'%';b.style.animationDelay=(i*.3)+'s';
+    b.onclick=()=>{if(b.classList.contains('pop'))return;b.classList.add('pop');n++;$('#cont').textContent=n+' / 5';stopAll();speak(NUM[n-1]);if(n===5)setTimeout(()=>go('s5'),900)};scene.appendChild(b)}}
+
+/* minijuego: ¿dónde está? */
+function findGame(el){let r=0;const round=()=>{const pool=shuffle([0,1,2,3,4,5]);const t=pool[0];const opts=shuffle(pool.slice(0,3));
+  el.innerHTML=`<p class="q">¿Dónde está ${esc(C(t))}?</p><div class="faces">${opts.map(i=>`<button class="facebtn" data-i="${i}" aria-label="Persona">${face(i,120)}</button>`).join('')}</div>`;
+  narrate(`¿Dónde está ${C(t)}?`,[]);
+  el.querySelectorAll('.facebtn').forEach(b=>b.onclick=async()=>{const i=+b.dataset.i;
+    if(i===t){b.classList.add('bien');stopAll();await speak(['¡Muy bien!','¡Genial!','¡Eso es!'][r]);await playVoice(t);r++;if(r<3)round();else go('s7')}
+    else{b.classList.remove('mal');void b.offsetWidth;b.classList.add('mal');narrate(`¡Ese es ${C(i)}! Prueba otra vez.`,[])}})};round()}
+
+/* búsqueda del tesoro */
+function hunt(n,to){return el=>{const sh=SHAPES[n];
+  el.innerHTML=`<div class="hunt">${shapeSvg(sh.k,sh.color)}<p class="lugar">${esc(cfg.places[n])}</p><p>Busca la tarjeta con ${sh.name}.</p>
+  <label class="btn">Escanear la tarjeta<input type="file" accept="image/*" capture="environment" hidden></label>
+  <p class="msg" id="msg"></p><button class="btn ghost" id="alt">No puedo escanear</button><div class="shapes" id="shapes" hidden></div></div>`;
+  const ok=async()=>{st.trozos=n+1;drawTrozos();$('#fiestaTxt').textContent=`¡Trocito ${n+1}!`;$('#fiesta').classList.add('on');stopAll();await speak(`¡Muy bien! Has encontrado el trocito número ${NUM[n]}.`);setTimeout(()=>{$('#fiesta').classList.remove('on');go(to)},600)};
+  const msg=t=>{$('#msg').textContent=t;narrate(t,[])};
+  el.querySelector('input').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#msg').textContent='Mirando la foto…';
+    const code=await readQR(f);
+    if(code===`ESTRELLA-${n+1}`)return ok();
+    if(/^ESTRELLA-[123]$/.test(code||''))return msg(`¡Uy! Esa es otra tarjeta. Busca la de ${sh.name}, ${cfg.places[n]}.`);
+    msg('No he podido verla bien. Acércate un poco más y prueba otra vez.')};
+  el.querySelector('#alt').onclick=()=>{const box=el.querySelector('#shapes');box.hidden=false;
+    box.innerHTML=shuffle(SHAPES).map(s=>`<button data-k="${s.k}" aria-label="${s.name}">${shapeSvg(s.k,s.color)}</button>`).join('');
+    narrate('¿Qué dibujo tiene la tarjeta que has encontrado?',[]);
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.k===sh.k)ok();else msg('Esa no es. ¡Mira bien la tarjeta!')})}}}
+async function readQR(file){try{if(!window.jsQR)return null;const img=await createImageBitmap(file);
+  for(const max of [1200,800,1600]){const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height);const r=jsQR(d.data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(r&&r.data)return r.data.trim()}
+  }catch(e){}return null}
+
+/* ---------- zona papás ---------- */
+let db=null,assets=null,chain=Promise.resolve();
+const estado=t=>{$('#estado').textContent=t};
+function saveLocal(){try{localStorage.setItem('estrella-cfg',JSON.stringify(cfg))}catch(e){}}
+function save(){saveLocal();if(!db){estado('Guardado en esta tablet');return}
+  estado('Guardando…');const data=JSON.parse(JSON.stringify(cfg));
+  chain=chain.then(()=>db.doc('juego/config').set(data)).then(()=>estado('Guardado'),()=>estado('No se ha podido guardar. Prueba otra vez.'))}
+async function shrink(file,max=600){const img=await createImageBitmap(file);const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return {blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),data:c.toDataURL('image/jpeg',.7)}}
+async function setPhoto(target,file){estado('Subiendo foto…');try{const {blob,data}=await shrink(file);
+  if(assets){const a=await assets.upload(blob);target.photo='/_blob/'+a.id}else{const small=await shrink(file,400);target.photo=small.data}
+  save();drawPapas()}catch(e){estado('No se ha podido usar esa foto')}}
+async function setVoice(i,file){estado('Subiendo voz…');const c=cfg.chars[i];
+  try{if(!assets)throw 0;const a=await assets.upload(file);c.voice='/_blob/'+a.id;delete voiceUrl[i];save();drawPapas();return}catch(e){}
+  if(file.size>700000){estado('El audio es demasiado largo: graba un mensaje de menos de 20 segundos.');return}
+  const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});
+  voiceUrl[i]=data;c.voice='db';
+  if(db){try{await db.doc('voces/v'+i).set({data});estado('Guardado')}catch(e){estado('No se ha podido guardar la voz')}}
+  else{try{localStorage.setItem('estrella-voz-'+i,data)}catch(e){estado('No cabe la voz en esta tablet')}}
+  save();drawPapas()}
+function card(i){const p=person(i);const isN=i==='n';
+  return `<div class="pcard"><label class="fotobtn">${face(i,84)}<small>Foto</small><input type="file" accept="image/*" hidden data-foto="${i}"></label>
+  <div><p class="rol">${isN?'Protagonista':esc(p.rol)}</p><input type="text" data-name="${i}" value="${esc(p.name)}" aria-label="Nombre"></div>
+  ${isN?'':`<div class="voz"><label class="mini">${p.voice?'Cambiar voz':'Subir voz'}<input type="file" accept="audio/*,video/*" hidden data-voz="${i}"></label>${p.voice?`<button class="mini" data-play="${i}">Escuchar</button><button class="mini" data-quitar="${i}">Quitar</button>`:'<span class="estado">Sin voz</span>'}</div>`}</div>`}
+function drawPapas(){$('#ninaBox').innerHTML=card('n');$('#charsBox').innerHTML=cfg.chars.map((c,i)=>card(i)).join('');
+  $('#lugaresBox').innerHTML=SHAPES.map((s,i)=>{const pre=PLACES.includes(cfg.places[i]);return `<div class="lugarrow">${shapeSvg(s.k,s.color)}
+    <select data-lugar="${i}" aria-label="Escondite ${i+1}">${PLACES.map(p=>`<option ${p===cfg.places[i]?'selected':''}>${esc(p)}</option>`).join('')}<option value="__otro" ${pre?'':'selected'}>Otro sitio…</option></select>
+    <input type="text" data-otro="${i}" placeholder="Ej.: dentro del cesto de la ropa" value="${pre?'':esc(cfg.places[i])}" ${pre?'hidden':''} aria-label="Otro sitio"></div>`}).join('');
+  const P=$('#papas');
+  P.querySelectorAll('[data-foto]').forEach(x=>x.onchange=e=>{const f=e.target.files[0];if(f){const k=x.dataset.foto;setPhoto(k==='n'?cfg.nina:cfg.chars[+k],f)}});
+  P.querySelectorAll('[data-name]').forEach(x=>x.onchange=()=>{const k=x.dataset.name;(k==='n'?cfg.nina:cfg.chars[+k]).name=x.value.trim()||(k==='n'?'Exploradora':'Alguien');save()});
+  P.querySelectorAll('[data-voz]').forEach(x=>x.onchange=e=>{const f=e.target.files[0];if(f)setVoice(+x.dataset.voz,f)});
+  P.querySelectorAll('[data-play]').forEach(x=>x.onclick=()=>{stopAll();playVoice(+x.dataset.play)});
+  P.querySelectorAll('[data-quitar]').forEach(x=>x.onclick=()=>{const i=+x.dataset.quitar;cfg.chars[i].voice='';delete voiceUrl[i];save();drawPapas()});
+  P.querySelectorAll('[data-lugar]').forEach(x=>x.onchange=()=>{const i=+x.dataset.lugar,o=P.querySelector(`[data-otro="${i}"]`);if(x.value==='__otro'){o.hidden=false;o.focus()}else{o.hidden=true;cfg.places[i]=x.value;save()}});
+  P.querySelectorAll('[data-otro]').forEach(x=>x.onchange=()=>{if(x.value.trim()){cfg.places[+x.dataset.otro]=x.value.trim();save()}})}
+$('#abrirPapas').onclick=()=>{stopAll();drawPapas();$('#papas').classList.add('on')};
+$('#cerrarPapas').onclick=()=>{$('#papas').classList.remove('on');render(false)};
+
+/* ---------- arranque ---------- */
+(async()=>{try{assets=await window.claude?.use?.('assets')}catch(e){}})();
+(async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  if(!db){cfg.chars.forEach((c,i)=>{if(c.voice==='db'){try{const v=localStorage.getItem('estrella-voz-'+i);if(v)voiceUrl[i]=v}catch(e){}}});return}
+  try{const snap=await db.doc('juego/config').get();if(snap.exists){cfg=merge(snap.data());saveLocal()}
+    for(const [i,c] of cfg.chars.entries()){if(c.voice==='db'){try{const v=await db.doc('voces/v'+i).get();if(v.exists)voiceUrl[i]=v.data().data}catch(e){}}}
+    if($('#papas').classList.contains('on'))drawPapas();else render(false);estado('Guardado')}catch(e){}})();
+window.claude?.hot?.snapshot?.(()=>({cur,st}));
+const boot=d=>{if(d&&d.cur&&SC[d.cur]){cur=d.cur;st=d.st||st}render(false)};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
