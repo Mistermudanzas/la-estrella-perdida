@@ -115,6 +115,16 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
 .lugarrow{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
 .lugarrow svg{width:56px;height:56px}
 @media(max-width:600px){.lugarrow{grid-template-columns:56px minmax(0,1fr)}.lugarrow input{grid-column:2}}
+#recorte{position:fixed;inset:0;z-index:60;background:#0b1030ee;display:none;place-items:center;padding:16px}
+#recorte.on{display:grid}
+.rbox{background:var(--card);border-radius:28px;padding:18px;width:min(100%,460px);display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.rbox p{margin:0;font-size:20px;font-weight:700}
+.rarea{position:relative;width:100%;aspect-ratio:1;border-radius:18px;overflow:hidden;touch-action:none;cursor:grab;background:#000}
+.rarea canvas{width:100%;height:100%;display:block}
+.rmask{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 0 69.5%,#0b1030b0 70%);box-shadow:inset 0 0 0 3px #fff3}
+.rring{position:absolute;inset:0;margin:auto;width:99%;height:99%;border-radius:50%;border:3px dashed #ffffffaa;pointer-events:none}
+#rzoom{width:100%;accent-color:var(--gold);height:44px}
+.rbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 #guardado{position:sticky;top:0;background:var(--sky);padding:8px 0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
 <section id="papas" aria-label="Zona papás">
@@ -131,6 +141,14 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
     <div id="lugaresBox"></div>
   </div>
 </section>
+<div id="recorte" role="dialog" aria-label="Recortar foto">
+  <div class="rbox">
+    <p>Mueve la foto con el dedo y ajusta el zoom</p>
+    <div class="rarea" id="rarea"><canvas id="rc" width="600" height="600"></canvas><div class="rmask"></div><div class="rring"></div></div>
+    <input type="range" id="rzoom" min="1" max="5" step="0.01" value="1" aria-label="Zoom">
+    <div class="rbtns"><button class="btn ghost" id="rcancel">Cancelar</button><button class="btn" id="rok" style="font-size:22px">Usar foto</button></div>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
@@ -273,8 +291,30 @@ function save(){saveLocal();if(!db){estado('Guardado en esta tablet');return}
   chain=chain.then(()=>db.doc('juego/config').set(data)).then(()=>estado('Guardado'),()=>estado('No se ha podido guardar. Prueba otra vez.'))}
 async function shrink(file,max=600){const img=await createImageBitmap(file);const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   return {blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),data:c.toDataURL('image/jpeg',.7)}}
-async function setPhoto(target,file){estado('Subiendo foto…');try{const {blob,data}=await shrink(file);
-  if(assets){const a=await assets.upload(blob);target.photo='/_blob/'+a.id}else{const small=await shrink(file,400);target.photo=small.data}
+/* recortador */
+function openCrop(file){return new Promise(async done=>{
+  let img;try{img=await createImageBitmap(file)}catch(e){estado('No se ha podido abrir esa foto');return done(null)}
+  const cv=$('#rc'),cx=cv.getContext('2d'),area=$('#rarea'),zr=$('#rzoom'),S=600,base=Math.max(S/img.width,S/img.height);
+  let z=1,px=img.width/2,py=img.height/2;const pts=new Map();let pinch=null;
+  const clamp=()=>{const s=base*z,h=S/2/s;px=Math.min(Math.max(px,h),img.width-h);py=Math.min(Math.max(py,h),img.height-h)};
+  const draw=()=>{clamp();const s=base*z;cx.fillStyle='#000';cx.fillRect(0,0,S,S);cx.drawImage(img,S/2-px*s,S/2-py*s,img.width*s,img.height*s)};
+  const setZ=v=>{z=Math.min(5,Math.max(1,v));zr.value=z;draw()};
+  zr.value=1;draw();$('#recorte').classList.add('on');
+  const k=()=>S/area.clientWidth/(base*z);
+  area.onpointerdown=e=>{area.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z}}};
+  area.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;
+    if(pts.size===2&&pinch){pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const [a,b]=[...pts.values()];setZ(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);return}
+    px-=(e.clientX-p.x)*k();py-=(e.clientY-p.y)*k();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});draw()};
+  area.onpointerup=area.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};
+  area.onwheel=e=>{e.preventDefault();setZ(z*(e.deltaY<0?1.1:0.9))};
+  zr.oninput=()=>setZ(+zr.value);
+  const close=r=>{$('#recorte').classList.remove('on');area.onpointerdown=area.onpointermove=area.onpointerup=area.onpointercancel=area.onwheel=null;done(r)};
+  $('#rcancel').onclick=()=>close(null);
+  $('#rok').onclick=()=>{const o=document.createElement('canvas');o.width=o.height=400;o.getContext('2d').drawImage(cv,0,0,400,400);o.toBlob(b=>close(b),'image/jpeg',.85)};
+})}
+const toData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
+async function setPhoto(target,file){const blob=await openCrop(file);if(!blob)return;estado('Guardando foto…');
+  try{if(assets){const a=await assets.upload(blob);target.photo='/_blob/'+a.id}else{target.photo=await toData(blob)}
   save();drawPapas()}catch(e){estado('No se ha podido usar esa foto')}}
 async function setVoice(i,file){estado('Subiendo voz…');const c=cfg.chars[i];
   try{if(!assets)throw 0;const a=await assets.upload(file);c.voice='/_blob/'+a.id;delete voiceUrl[i];save();drawPapas();return}catch(e){}
