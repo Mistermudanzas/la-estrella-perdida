@@ -285,8 +285,8 @@ const pic=k=>bg(k).replace('class="bg"','class="pic"');
 let sound=true,tok=0,cur_audio=null;
 const missing=new Set();
 function stopAll(){tok++;try{speechSynthesis.cancel()}catch(e){}if(cur_audio){cur_audio.pause();cur_audio=null}document.querySelectorAll('.face.talk').forEach(f=>f.classList.remove('talk'))}
-function playUrl(u){return new Promise(res=>{try{const a=new Audio(u);cur_audio=a;a.onended=()=>res(true);a.onerror=()=>res(false);a.play().catch(()=>res(false))}catch(e){res(false)}})}
-function say(t,pitch=1){return new Promise(res=>{if(!('speechSynthesis' in window))return res();try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;u.pitch=pitch;const v=speechSynthesis.getVoices().find(v=>/^es[-_]ES/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,t.length*110+2500)}catch(e){res()}})}
+function playUrl(u){return new Promise(res=>{if(!sound)return res(true);try{const a=new Audio(u);cur_audio=a;a.onended=()=>res(true);a.onerror=()=>res(false);a.play().catch(()=>res(false))}catch(e){res(false)}})}
+function say(t,pitch=1){return new Promise(res=>{if(!sound||!('speechSynthesis' in window))return res();try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;u.pitch=pitch;const v=speechSynthesis.getVoices().find(v=>/^es[-_]ES/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,t.length*110+2500)}catch(e){res()}})}
 async function playN(id){if(!missing.has(id)){const ok=await playUrl('audio/'+id+'.mp3');if(ok)return;missing.add(id)}await say(NT[id]||'')}
 async function playC(c,k){const f=document.querySelector(`#scene .face[data-f="${c.id}"]`);f&&f.classList.add('talk');
   const u=media['voz:'+c.id+':'+k];if(!(u&&await playUrl(u)))await say(lineText(c,k),1+((cfg.chars.indexOf(c)%3)-1)*.15);f&&f.classList.remove('talk')}
