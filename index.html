@@ -637,7 +637,9 @@ function drawPapas(){
 const open={};
 $('#addChar').onclick=()=>{const c=mk('c'+Date.now().toString(36),'Nuevo personaje',{acompanar:true});cfg.chars.push(c);open[c.id]=true;saveCfg();drawPapas();
   setTimeout(()=>{const card=$(`.pcard[data-id="${c.id}"]`);card&&card.scrollIntoView({behavior:'smooth',block:'center'});card&&card.querySelector('[data-name]').select()},50)};
-$('#bulk').onchange=async e=>{let ok=0,no=[];for(const f of e.target.files){const m=f.name.match(/estrella-([a-z0-9]+)-([a-z_]+)\./i);if(m&&byId(m[1])&&LINES[m[2]]){await mput('voz:'+m[1]+':'+m[2],await normVoice(f));ok++}else no.push(f.name)}
+$('#bulk').onchange=async e=>{let ok=0,no=[];for(const f of e.target.files){const m=f.name.match(/estrella-([a-z0-9]+)-([a-z_]+)\./i);if(m&&byId(m[1])&&LINES[m[2]]){await mput('voz:'+m[1]+':'+m[2],await normVoice(f));ok++;continue}
+    const m2=f.name.toLowerCase().match(/([a-z0-9-]+)_([a-z_]+)\.[a-z0-9]+$/);const c2=m2&&LINES[m2[2]]&&cfg.chars.find(c=>{const s=slug(c.name),w=s.split('-');return s===m2[1]||slug(spellName(c))===m2[1]||w.includes(m2[1])||m2[1].split('-').includes(s)});
+    if(c2){await mput('voz:'+c2.id+':'+m2[2],f);ok++}else no.push(f.name)}
   e.target.value='';estado(`${ok} audios colocados`+(no.length?`; no reconozco: ${no.join(', ')} (súbelos uno a uno en su frase)`:''));drawPapas()};
 $('#abrirPapas').onclick=()=>{stopAll();drawPapas();$('#papas').classList.add('on')};
 $('#cerrarPapas').onclick=()=>{$('#papas').classList.remove('on');render(false)};
