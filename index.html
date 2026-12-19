@@ -62,6 +62,18 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
 .stone.mal,.facebtn.mal,.color.mal{animation:shake .4s}
 @keyframes float{50%{transform:translateY(-14px) rotate(8deg)}}
 @keyframes pop{to{transform:scale(1.8);opacity:0}}
+.tapitem.mueve{animation:deriva var(--d,3.4s) ease-in-out infinite alternate}
+@keyframes deriva{from{transform:translate(-14vw,10px) rotate(-10deg)}to{transform:translate(14vw,-16px) rotate(10deg)}}
+.luz{position:absolute;width:17%;max-width:120px;aspect-ratio:1;border:0;padding:0;border-radius:50%;background:radial-gradient(circle,#fff 0 9%,var(--c) 11% 34%,transparent 68%);opacity:.55;transition:transform .15s,opacity .15s,filter .15s;cursor:pointer;animation:float 3.5s ease-in-out infinite}
+.luz.on{opacity:1;transform:scale(1.4);filter:drop-shadow(0 0 22px var(--c)) brightness(1.3)}
+.lab{width:100%;max-width:900px}.lab svg{width:100%;height:auto;max-height:56vh;touch-action:none;display:block;background:#1d1650;border-radius:24px}
+.nube{position:absolute;width:42%;aspect-ratio:2/1.1;transition:transform .2s,opacity .2s;touch-action:none;cursor:pointer}
+.nube svg{width:100%;height:100%;filter:drop-shadow(0 6px 8px #0003)}
+.trozoluz{position:absolute;left:50%;top:50%;width:22%;max-width:150px;aspect-ratio:1;transform:translate(-50%,-50%);animation:pop2 1.2s infinite}
+.puz{position:relative;width:100%;max-width:900px;touch-action:none}.puz>svg,.pieza{position:absolute}
+.pieza{pointer-events:none;transition:filter .2s}.pieza svg{width:100%;height:100%;overflow:visible}.pieza polygon{pointer-events:auto;cursor:grab;stroke:#fff;stroke-width:1.4;stroke-linejoin:round}
+.pieza.arrastra{z-index:5;filter:drop-shadow(0 8px 10px #0006)}.pieza.puesta polygon{pointer-events:none}
+.puz.hecho .pieza polygon{fill:#ffc83d!important;stroke:#ffc83d;transition:fill .6s}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .contador{font-size:44px;font-weight:800;color:var(--gold)}
 .faces{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
@@ -264,7 +276,7 @@ trozo1:'¡Muy bien! ¡Has encontrado el primer trocito!',
 trozo2:'¡Genial! ¡Ya tienes el segundo trocito!',
 trozo3:'¡Bravo! ¡El tercer trocito es tuyo!',
 trozo4:'¡Lo has conseguido! ¡Ya tienes los cuatro trocitos!',
-rio:'Con el primer trocito en el bolsillo, el equipo llegó a un río muy ancho. Para cruzarlo hay que saltar por las piedras… ¡pero en orden! Toca las piedras: uno, dos, tres, cuatro y cinco.',
+rio:'Con el primer trocito en el bolsillo, el equipo llegó a un río muy ancho. Para cruzarlo hay que saltar por las piedras… ¡pero en orden! Toca las piedras, del uno al seis.',
 rio_ok:'¡Has cruzado el río sin mojarte ni un pie!',
 buho:'Al otro lado del río, en una rama, había un búho muy sabio con unas gafas enormes. El búho dijo: Uh, uh. Te daré la pista del segundo trocito si aciertas mis tres preguntas.',
 p_sol:'Toca el color del sol.',
@@ -288,7 +300,18 @@ esa_no:'Esa no es. ¡Mira bien la tarjeta!',
 otra_vez:'Prueba otra vez.',
 contar:'Después del río había un prado mágico, donde vivía un duende que no sabía contar. ¿Le ayudas? Cuenta con el dedo, y toca el número que es.',
 cuantos:'¿Cuántos hay?',
-contar_ok:'¡Gracias! El duende, muy contento, os enseñó el camino hasta el árbol del búho.',
+contar_ok:'¡Gracias! El duende, muy contento, se puso a contar setas él solito.',
+luces:'Al salir del prado se hizo de noche, y aparecieron unas luciérnagas mágicas de colores. Ellas saben el camino hasta el búho. Mira en qué orden se encienden, y luego tócalas tú igual.',
+luces_mira:'¡Mira bien!',
+luces_tu:'¡Ahora tú!',
+luces_no:'¡Uy! Las luciérnagas lo repiten. ¡Mira bien!',
+luces_ok:'¡Lo has hecho genial! Las luciérnagas os llevaron volando hasta el árbol del búho.',
+laberinto:'El guardián dice que el secreto está en la sala más alta del castillo. Pero los pasillos son un laberinto… Pon el dedo en la estrellita, y llévala por el camino hasta la puerta, ¡sin salirte!',
+lab_no:'¡Uy, te has salido del camino! Vuelve a poner el dedo en la estrellita.',
+lab_ok:'¡Lo has conseguido! ¡Habéis llegado a la sala del secreto!',
+soplar:'¡El trineo despega! Fiuuu… Pero unas nubes muy gordas tapan el último trocito. ¡Sopla fuerte a la tablet para apartarlas! O frótalas con el dedo.',
+soplar_ok:'¡Las nubes se han ido! Allá abajo brilla algo. El último trocito está…',
+puzzle:'¡Ya tienes los cuatro trocitos! Ahora hay que juntarlos. Arrastra cada trocito a su sitio en la estrella.',
 puerta:'Para subir hasta las nubes hay que abrir la puerta mágica de la torre. ¡Y solo se abre con el nombre de Gina! Toca las letras en orden.',
 puerta_ok:'¡Gina! ¡La puerta se ha abierto!',
 menu:'¡Hola, Gina! ¿A qué quieres jugar? Toca el cuento de la estrella, o los juegos.',
@@ -405,7 +428,8 @@ const sfx={pop:()=>{tone(880,0,.12,'triangle');tone(1320,.05,.1,'sine',.1)},ok:(
 document.addEventListener('pointerdown',()=>ac(),{once:true});
 $('#sonido').onclick=()=>{sound=!sound;if(!sound)stopAll();$('#sonido').innerHTML=sound?speakerSvg:muteSvg};$('#sonido').innerHTML=speakerSvg;
 $('#repetir').innerHTML=speakerSvg+'<span>Otra vez</span>';
-$('#repetir').onclick=()=>{if(hubOn)return hubRepeat&&hubRepeat();const s=SC[cur]();playSeq(s.seq||[])};
+let sceneRep=null,sceneOff=null;
+$('#repetir').onclick=()=>{if(hubOn)return hubRepeat&&hubRepeat();if(sceneRep)return sceneRep();const s=SC[cur]();playSeq(s.seq||[])};
 
 /* ---------- escenas ---------- */
 let st={trozos:0,comp:null,lugar:'bosque',ayuda:null},cur='inicio';
@@ -426,24 +450,27 @@ const SC={
  juego1:()=>({bg:st.lugar,who:[],seq:[{n:st.lugar}],ui:tapGame(st.lugar==='bosque'?'copo':'concha',6,'pista1')}),
  pista1:()=>({bg:st.lugar,who:[C().id],seq:[{n:'nota'},{r:0},{n:'busca_bien'}],ui:hunt(0,'rio',C)}),
  rio:()=>({bg:'rio',who:[],seq:[{n:'rio'}],ui:stones}),
- contar:()=>({bg:'bosque',who:[],seq:[{n:'contar'}],ui:el=>countGame(el,3,()=>playN('contar_ok').then(()=>go('buho')),$('#scene'))}),
+ contar:()=>({bg:'bosque',who:[],seq:[{n:'contar'}],ui:el=>countGame(el,3,()=>playN('contar_ok').then(()=>go('luces')),$('#scene'),7)}),
+ luces:()=>({bg:'bosque',who:[],seq:[{n:'luces'}],quiet:true,ui:lucesGame}),
  buho:()=>({bg:'arbol',who:[],seq:[{n:'buho'},{n:'p_sol'}],ui:colorGame}),
  pista2:()=>({bg:'arbol',who:[C().id],seq:[{n:'buho_ok'},{r:1},{n:'busca_bien'}],ui:hunt(1,'castillo',C)}),
  castillo:()=>{const g=role('guardian');return {bg:'castillo',who:[g.id],seq:[{n:'castillo'},{c:g,k:'guardian'}],ui:next('¡Yo te ayudo!','quien')}},
  quien:()=>({bg:'castillo',who:[],seq:[{n:'quien'}],quiet:true,ui:quienGame}),
  amigos:()=>({bg:'castillo',who:[role('guardian').id],seq:[{n:'amigos'}],ui:amigosGame}),
+ laberinto:()=>({bg:'castillo',who:[],seq:[{n:'laberinto'}],noscene:true,ui:labGame}),
  pista3:()=>({bg:'castillo',who:[role('guardian').id],seq:[{n:'castillo_ok'},{r:2},{n:'busca_bien'}],ui:hunt(2,'puerta',C)}),
  puerta:()=>({bg:'castillo',who:['n'],seq:[{n:'puerta'}],ui:el=>spell(el,'GINA',()=>playN('puerta_ok').then(()=>go('nubes')))}),
  nubes:()=>({bg:'nubes',who:[C().id],seq:[{n:'nubes'}],ui:choosePeople(cfg.chars.filter(c=>c.ayudar),'ayuda','trineo')}),
- trineo:()=>({bg:'nubes',who:[],seq:[{n:'trineo'}],ui:tapGame('estrellita',8,'pista4')}),
- pista4:()=>({bg:'nubes',who:[H().id],seq:[{n:'trineo_ok'},{r:3},{n:'busca_bien'}],ui:hunt(3,'juntar',H)}),
- juntar:()=>({bg:'final',who:['n'],seq:[{n:'juntar'}],ui:next('Seguir','pintar')}),
+ trineo:()=>({bg:'nubes',who:[],seq:[{n:'trineo'}],ui:tapGame('estrellita',8,'soplar')}),
+ soplar:()=>({bg:'nubes',who:[],seq:[{n:'soplar'}],quiet:true,ui:soplarGame}),
+ pista4:()=>({bg:'nubes',who:[H().id],seq:[{n:'soplar_ok'},{r:3},{n:'busca_bien'}],ui:hunt(3,'juntar',H)}),
+ juntar:()=>({bg:'cielo',who:[],seq:[{n:'puzzle'}],noscene:true,ui:puzzleGame}),
  pintar:()=>({bg:'cielo',who:[],seq:[{n:'pintar'}],noscene:true,ui:el=>paint(el,'estrella',()=>{sfx.fanfare();playN('pintar_ok').then(()=>go('fiesta'))})}),
  fiesta:()=>({bg:'final',who:cfg.chars.map(c=>c.id),small:true,seq:[{n:'fiesta'},...cfg.chars.flatMap(c=>[{c,k:'navidad'},{wait:300}])],ui:el=>{confetti();next('Seguir','fin')(el)}}),
  fin:()=>{const g=role('guia');return {bg:'final',who:['n',g.id],seq:[{c:g,k:'fin_guia'},{n:'fin'}],ui:next('Volver al inicio','inicio')}}
 };
-const FLOW={quien:()=>friends().length?'amigos':'pista3'};
-function go(id){cur=id;render(true)}
+const FLOW={quien:()=>friends().length?'amigos':'laberinto'};
+function go(id){if(sceneOff){const f=sceneOff;sceneOff=null;try{f()}catch(e){}}sceneRep=null;cur=id;render(true)}
 function render(talk){const s=SC[cur]();const n=(s.who||[]).length;
   const size=s.small||n>4?Math.max(56,Math.min(100,Math.floor(($('#scene').clientWidth||600)/(n+1.5)))):130;
   $('#scene').innerHTML=bg(s.bg,s.extra||'')+`<div class="who">${(s.who||[]).map(i=>face(i,size)).join('')}</div>`;
@@ -462,12 +489,12 @@ const ITEMS={copo:'<svg viewBox="0 0 100 100" stroke="#fff" stroke-width="7" str
  estrellita:`<svg viewBox="0 0 100 100"><polygon fill="#ffe27a" points="${STARP}"/></svg>`};
 function tapGame(kind,total,to){return el=>{let n=0;const scene=$('#scene');el.innerHTML=`<span class="contador" id="cont">0 / ${total}</span>`;
   for(let i=0;i<total;i++){const b=document.createElement('button');b.className='tapitem';b.setAttribute('aria-label','Tocar');b.innerHTML=ITEMS[kind];
-    b.style.left=(4+(i*(88/total))+Math.random()*5)+'%';b.style.top=(kind==='concha'?55+Math.random()*14:8+Math.random()*50)+'%';b.style.animationDelay=(i*.3)+'s';
+    b.style.left=(4+(i*(88/total))+Math.random()*5)+'%';b.style.top=(kind==='concha'?55+Math.random()*14:8+Math.random()*50)+'%';b.style.animationDelay=(i*.3)+'s';if(kind==='estrellita'){b.classList.add('mueve');b.style.setProperty('--d',(2.2+Math.random()*1.8).toFixed(1)+'s');b.style.animationDelay=(-Math.random()*3).toFixed(1)+'s'}
     b.onclick=async()=>{if(b.classList.contains('pop'))return;b.classList.add('pop');sfx.pop();n++;const k=n;$('#cont').textContent=k+' / '+total;stopAll();const my=tok;await playN('n'+k);if(k===total&&my===tok){sfx.ok();await playN('bien1');go(to)}};scene.appendChild(b)}}}
 /* minijuego: piedras del río */
-function stones(el){let want=1;const scene=$('#scene');el.innerHTML='<span class="contador">1 · 2 · 3 · 4 · 5</span>';
-  shuffle([1,2,3,4,5]).forEach((num,i)=>{const b=document.createElement('button');b.className='stone';b.textContent=num;b.style.left=(6+i*18)+'%';b.style.top=(58+(i%2)*14)+'%';
-    b.onclick=async()=>{if(b.classList.contains('ok'))return;stopAll();if(num===want){b.classList.add('ok');sfx.pop();want++;const fin=want===6;const my=tok;await playN('n'+num);if(fin&&my===tok){sfx.ok();await playN('rio_ok');go(FLOW.rio?FLOW.rio():'contar')}}
+function stones(el){let want=1;const scene=$('#scene');el.innerHTML='<span class="contador">1 · 2 · 3 · 4 · 5 · 6</span>';
+  shuffle([1,2,3,4,5,6]).forEach((num,i)=>{const b=document.createElement('button');b.className='stone';b.textContent=num;b.style.left=(3+i*15.5)+'%';b.style.top=(56+(i%2)*16)+'%';
+    b.onclick=async()=>{if(b.classList.contains('ok'))return;stopAll();if(num===want){b.classList.add('ok');sfx.pop();want++;const fin=want===7;const my=tok;await playN('n'+num);if(fin&&my===tok){sfx.ok();await playN('rio_ok');go(FLOW.rio?FLOW.rio():'contar')}}
       else{shake(b);sfx.no();playN('otra_vez')}};scene.appendChild(b)})}
 /* minijuego: contar (también en Juegos) */
 const CITEMS={seta:'<svg viewBox="0 0 100 100"><path d="M10 50a40 34 0 0 1 80 0Z" fill="#ff5c5c"/><circle cx="35" cy="34" r="7" fill="#fff"/><circle cx="62" cy="28" r="6" fill="#fff"/><rect x="40" y="50" width="20" height="38" rx="8" fill="#fff1dc"/></svg>',
@@ -488,7 +515,7 @@ function countGame(el,rounds,done,area,max=6){let r=0;const kinds=shuffle(Object
   round()}
 /* minijuego: colores del búho */
 function colorGame(el){const Q=[['p_sol','#ffc83d'],['p_hierba','#4cd48a'],['p_mar','#2f6fd0']];const ALL=['#ffc83d','#4cd48a','#2f6fd0','#ff5c8a','#9b6bff'];let q=0;
-  const round=()=>{const [id,good]=Q[q];const opts=shuffle([good,...shuffle(ALL.filter(c=>c!==good)).slice(0,2)]);
+  const round=()=>{const [id,good]=Q[q];const opts=shuffle([good,...shuffle(ALL.filter(c=>c!==good)).slice(0,3)]);
     el.innerHTML=`<div class="faces">${opts.map(c=>`<button class="color" data-c="${c}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>`;
     el.querySelectorAll('.color').forEach(b=>b.onclick=async()=>{stopAll();const my=tok;
       if(b.dataset.c===good){sfx.ok();q++;const qq=q;el.querySelectorAll('.color').forEach(x=>x.disabled=true);await playN('bien'+qq);if(my!==tok&&qq<3)return;if(qq<3){round();$('#texto').textContent=NT[Q[qq][0]];playSeq([{n:Q[qq][0]}])}else go('pista2')}
@@ -508,7 +535,7 @@ function spell(el,word,done,area,opt={}){const W=[...norm(word)].slice(0,9);let 
     else{shake(b);sfx.no();opt.onMiss&&opt.onMiss();playN('otra_vez')}})}
 /* amigos del cole */
 function amigosGame(el){const F=friends();let k=0;const scene=$('#scene');
-  const nextF=async()=>{if(k>=F.length){sfx.fanfare();confetti();await playN('amigos_ok');go('pista3');return}const f=F[k];
+  const nextF=async()=>{if(k>=F.length){sfx.fanfare();confetti();await playN('amigos_ok');go('laberinto');return}const f=F[k];
     scene.querySelector('.who').innerHTML=face(f.id,110);await wait(50);spell(el,spellName(f),()=>{k++;nextF()});const my=tok;await wait(200);if(my===tok)playC(f,'hola')};
   nextF()}
 /* minijuego: ¿quién habla? */
@@ -520,6 +547,78 @@ function quienGame(el){let r=0;const pool=cfg.chars;
     el.querySelectorAll('.facebtn').forEach(b=>b.onclick=async()=>{stopAll();const my=tok;if(b.dataset.id===target.id){b.classList.add('bien');sfx.ok();r++;const rr=r;el.querySelectorAll('.facebtn').forEach(x=>x.disabled=true);await playN('bien'+rr);if(rr<3)round();else go(FLOW.quien())}else{shake(b);sfx.no();await playN('quien_no');if(my===tok)playC(target,'hola')}});
     stopAll();const my=tok;if(r===0)await playN('quien');if(my===tok)playC(target,'hola')};
   round()}
+
+/* luciérnagas: repetir la secuencia */
+function lucesGame(el){const scene=$('#scene');const LC=[['#ff5c8a',523],['#ffd23f',659],['#4cd48a',784],['#5ad1ff',988]];const LEN=[2,3,4];let r=0,seq=[],pos=0,busy=true;
+  const bs=LC.map(([c],i)=>{const b=document.createElement('button');b.className='luz';b.style.setProperty('--c',c);b.style.left=(8+i*22)+'%';b.style.top=(i%2?18:46)+'%';b.style.animationDelay=(i*.4)+'s';b.setAttribute('aria-label','Luciérnaga');scene.appendChild(b);return b});
+  el.innerHTML='<span class="contador" id="cont">1 / 3</span>';
+  const flash=async(i,d=480)=>{const b=bs[i];b.classList.add('on');tone(LC[i][1],0,.4,'triangle',.2);await wait(d);b.classList.remove('on');await wait(200)};
+  const show=async(first)=>{busy=true;stopAll();const my=tok;if(first)await playN('luces');if(my!==tok)return;await playN('luces_mira');if(my!==tok)return;await wait(250);
+    for(const i of seq){if(my!==tok)return;await flash(i)}pos=0;busy=false;playN('luces_tu')};
+  const newRound=first=>{seq=[];for(let k=0;k<LEN[r];k++){let v;do v=Math.floor(Math.random()*4);while(k&&v===seq[k-1]&&Math.random()<.7);seq.push(v)}$('#cont').textContent=(r+1)+' / '+LEN.length;show(first)};
+  sceneRep=()=>show(true);
+  bs.forEach((b,i)=>b.onclick=async()=>{if(busy)return;stopAll();
+    if(i===seq[pos]){pos++;flash(i,280);if(pos===seq.length){busy=true;r++;await wait(450);sfx.ok();if(r===LEN.length){confetti();const my=tok;await playN('luces_ok');if(my===tok)go('buho')}else{await playN('bien'+r);newRound()}}}
+    else{busy=true;shake(b);sfx.no();await wait(500);show()}});
+  newRound(true)}
+/* laberinto del castillo */
+function labGame(el){const P='M60 320 H300 V220 H80 V110 H320 V40 H500 V200 H400 V320 H660 V170 H600 V40 H750';
+  el.innerHTML=`<div class="lab"><svg viewBox="0 0 800 360"><path d="${P}" fill="none" stroke="#6b5fb5" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/><path d="${P}" fill="none" stroke="#efe6ff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+   <path class="trail" d="${P}" fill="none" stroke="#ffd23f" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 99999"/>
+   <g transform="translate(752 40)"><rect x="-24" y="-30" width="48" height="58" rx="22" fill="#8a5a2b" stroke="#5b3a1e" stroke-width="4"/><circle cx="11" cy="4" r="4" fill="#ffd23f"/></g>
+   <g class="tok"><circle r="38" fill="#ffd23f" opacity=".3"/><polygon transform="translate(-27 -27) scale(.54)" fill="#ffc83d" stroke="#fff" stroke-width="5" points="${STARP}"/></g></svg></div>`;
+  const svg=el.querySelector('svg'),trail=svg.querySelector('.trail'),tk=svg.querySelector('.tok');const L=trail.getTotalLength(),N=300;
+  const pts=Array.from({length:N+1},(_,k)=>trail.getPointAtLength(L*k/N));let idx=0,drag=false,done=false;
+  const place=()=>{const p=pts[idx];tk.setAttribute('transform',`translate(${p.x} ${p.y})`);trail.setAttribute('stroke-dasharray',`${(L*idx/N).toFixed(1)} 99999`)};place();
+  const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  svg.addEventListener('pointerdown',e=>{if(done)return;const q=toSvg(e);if(dist(q,pts[idx])<70){drag=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}sfx.pop();e.preventDefault()}});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const q=toSvg(e);let g=1e9;for(const p of pts)g=Math.min(g,dist(q,p));
+    if(g>52){drag=false;sfx.no();stopAll();playN('lab_no');return}
+    let best=idx,bd=1e9;for(let k=Math.max(0,idx-6);k<=Math.min(N,idx+30);k++){const d=dist(q,pts[k]);if(d<bd){bd=d;best=k}}
+    if(best>idx){const old=idx;idx=best;place();if(Math.floor(idx/30)>Math.floor(old/30))tone(500+idx*2,0,.1,'triangle',.1);
+      if(idx>=N-1){idx=N;place();done=true;drag=false;sfx.fanfare();confetti();stopAll();const my=tok;playN('lab_ok').then(()=>{if(my===tok)go('pista3')})}}});
+  const up=()=>{drag=false};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up)}
+/* soplar las nubes (micro o dedo) */
+function soplarGame(el){const scene=$('#scene');let stream=null,raf=0,left=4,talking=true,finished=false;
+  const t=document.createElement('div');t.className='trozoluz';t.innerHTML=`<svg viewBox="0 0 100 100"><polygon fill="#ffc83d" stroke="#fff" stroke-width="3" points="${STARP}"/></svg>`;scene.appendChild(t);
+  const cloud='<svg viewBox="0 0 200 110"><g fill="#fff"><circle cx="60" cy="62" r="40"/><circle cx="105" cy="45" r="44"/><circle cx="150" cy="65" r="36"/><rect x="40" y="60" width="130" height="44" rx="22"/></g><g fill="#5b7bd6"><circle cx="85" cy="60" r="5"/><circle cx="125" cy="60" r="5"/></g><path d="M92 78q13 10 26 0" stroke="#5b7bd6" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+  const pos=[[8,6,-1],[50,8,1],[10,42,-1],[48,44,1]];
+  const cs=pos.map(([x,y,dir])=>{const c=document.createElement('div');c.className='nube';c.innerHTML=cloud;c.style.left=x+'%';c.style.top=y+'%';c.life=1;c.dir=dir;scene.appendChild(c);return c});
+  el.innerHTML='<span class="contador" id="cont">¡Sopla o frota las nubes!</span>';
+  const draw=c=>{c.style.opacity=Math.max(0,c.life);c.style.transform=`translateX(${(1-c.life)*c.dir*60}%) scale(${.7+c.life*.3})`};
+  const fin=async()=>{if(finished)return;finished=true;stop();sfx.fanfare();confetti();t.style.width='30%';stopAll();const my=tok;await playN('soplar_ok');if(my===tok)go('pista4')};
+  const hurt=(c,v)=>{if(c.life<=0||finished)return;c.life-=v;if(c.life<=0){c.life=0;left--;sfx.pop();c.style.pointerEvents='none'}draw(c);if(left===0)fin()};
+  const front=()=>cs.find(c=>c.life>0);
+  cs.forEach(c=>{let down=false,lx=0,ly=0;c.onpointerdown=e=>{down=true;lx=e.clientX;ly=e.clientY;try{c.setPointerCapture(e.pointerId)}catch(_){}};
+    c.onpointermove=e=>{if(!down)return;const d=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;hurt(c,d/700)};c.onpointerup=c.onpointercancel=()=>{down=false}});
+  const stop=()=>{cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}};sceneOff=stop;
+  const intro=async()=>{talking=true;stopAll();const my=tok;await playN('soplar');if(my===tok)talking=false};sceneRep=intro;
+  (async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      if(finished||cur!=='soplar'){stop();return}const a=ac();const src=a.createMediaStreamSource(stream);const an=a.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Float32Array(an.fftSize);
+      let base=.01,n=0,last=performance.now();$('#cont').textContent='¡Sopla fuerte a la tablet!';
+      const loop=now=>{raf=requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length);
+        if(talking){base=base*.95+rms*.05;return}if(n<30){n++;base=Math.max(base,rms);return}const thr=Math.max(.06,base*3);if(rms>thr){const c=front();c&&hurt(c,dt*Math.min(2.5,rms/thr)*.9)}};raf=requestAnimationFrame(loop)}
+    catch(e){$('#cont').textContent='Frota las nubes con el dedo'}})();
+  intro()}
+/* puzzle: juntar los trocitos */
+function clipPoly(P,x0,y0,x1,y1){const E=[[p=>p[0]>=x0,(a,b)=>[x0,a[1]+(b[1]-a[1])*(x0-a[0])/(b[0]-a[0])]],[p=>p[0]<=x1,(a,b)=>[x1,a[1]+(b[1]-a[1])*(x1-a[0])/(b[0]-a[0])]],[p=>p[1]>=y0,(a,b)=>[a[0]+(b[0]-a[0])*(y0-a[1])/(b[1]-a[1]),y0]],[p=>p[1]<=y1,(a,b)=>[a[0]+(b[0]-a[0])*(y1-a[1])/(b[1]-a[1]),y1]]];
+  for(const[ins,cut]of E){const out=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(ins(b)){if(!ins(a))out.push(cut(a,b));out.push(b)}else if(ins(a))out.push(cut(a,b))}P=out}return P}
+function puzzleGame(el){const box=document.createElement('div');box.className='puz';el.appendChild(box);const W=box.clientWidth||600;const S=Math.round(Math.min(280,W*.42));box.style.height=Math.round(S*1.72)+'px';
+  const star=STARP.split(' ').map(p=>p.split(',').map(Number));const cx=50,cy=52;const Q=[[0,0,cx,cy],[cx,0,100,cy],[0,cy,cx,100],[cx,cy,100,100]];
+  const tl=W/2-S/2,tt=0;box.innerHTML=`<svg viewBox="0 0 100 100" style="left:${tl}px;top:0;width:${S}px;height:${S}px"><polygon points="${STARP}" fill="#ffffff1c" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 2"/><path d="M${cx} 0V100M0 ${cy}H100" stroke="#ffffff55" stroke-width=".8" stroke-dasharray="2 2"/></svg>`;
+  const spots=shuffle([.13,.37,.63,.87]);let placed=0;
+  Q.forEach(([x0,y0,x1,y1],i)=>{const poly=clipPoly(star,x0,y0,x1,y1);const d=document.createElement('div');d.className='pieza';d.style.width=d.style.height=S+'px';
+    d.innerHTML=`<svg viewBox="0 0 100 100"><polygon points="${poly.map(p=>p.map(v=>v.toFixed(2)).join(',')).join(' ')}" fill="${SHAPES[i].color}"/></svg>`;
+    const mx=(x0+x1)/200*S,my=(y0+y1)/200*S;let L=W*spots[i]-mx,T=S*1.34-my;const setp=()=>{d.style.left=L+'px';d.style.top=T+'px'};setp();box.appendChild(d);
+    const pg=d.querySelector('polygon');let sx=0,sy=0,sl=0,st0=0,on=false;
+    pg.addEventListener('pointerdown',e=>{if(d.classList.contains('puesta'))return;on=true;sx=e.clientX;sy=e.clientY;sl=L;st0=T;d.classList.add('arrastra');try{pg.setPointerCapture(e.pointerId)}catch(_){}sfx.pop();e.preventDefault()});
+    pg.addEventListener('pointermove',e=>{if(!on)return;L=Math.max(-mx,Math.min(W-mx,sl+e.clientX-sx));T=Math.max(-my,Math.min(S*1.72-my,st0+e.clientY-sy));setp()});
+    const up=async()=>{if(!on)return;on=false;d.classList.remove('arrastra');
+      if(Math.abs(L-tl)<S*.17&&Math.abs(T-tt)<S*.17){L=tl;T=tt;setp();d.classList.add('puesta');placed++;sfx.ok();
+        if(placed===4){box.classList.add('hecho');await wait(500);sfx.fanfare();confetti();stopAll();const my=tok;await playN('juntar');if(my===tok)go('pintar')}}
+      else{sfx.no()}};
+    pg.addEventListener('pointerup',up);pg.addEventListener('pointercancel',up)})}
 /* pintar */
 const DRAW={
  estrella:{vb:'0 0 200 200',r:[['M100 10 L122 72 L78 72Z'],['M122 72 L190 74 L136 112Z'],['M136 112 L156 182 L100 140Z'],['M100 140 L44 182 L64 112Z'],['M64 112 L10 74 L78 72Z'],['M78 72 L122 72 L136 112 L100 140 L64 112Z']]},
