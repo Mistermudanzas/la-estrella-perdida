@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#131c45">
 <title>La estrella perdida</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--sky:#131c45;--sky2:#22307a;--card:#1d2864;--gold:#ffc83d;--goldd:#c48f00;--pink:#ff5c8a;--aqua:#5ad1ff;--green:#4cd48a;--ink:#fff8ea;--mute:#c9cdf0}
@@ -34,6 +37,7 @@ header h1{font-size:30px;margin:0;line-height:1.05;flex:1;color:var(--gold)}
   <h1>La estrella perdida</h1>
   <div class="trozos" id="trozos"></div>
   <button class="icon" id="sonido" aria-label="Sonido"></button>
+  <button class="icon" id="instalar" hidden>Instalar app</button>
   <button class="icon" id="abrirPapas">Zona papás</button>
 </header>
 
@@ -860,6 +864,18 @@ const G={
 render(false);
 mloadAll().then(()=>render(false));
 }
+
+/* ---------- app instalable + pantalla encendida ---------- */
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#instalar').hidden=false});
+$('#instalar').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#instalar').hidden=true};
+window.addEventListener('appinstalled',()=>{$('#instalar').hidden=true});
+const AWAKE=30*60*1000;let wl=null,lastTouch=Date.now();
+async function keepAwake(){if(!('wakeLock' in navigator)||document.visibilityState!=='visible'||Date.now()-lastTouch>AWAKE||wl)return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){}}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastTouch=Date.now();keepAwake()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',keepAwake);
+setInterval(()=>{if(wl&&Date.now()-lastTouch>AWAKE){wl.release().catch(()=>{});wl=null}},20000);
+keepAwake();
 </script>
 </body>
 </html>
