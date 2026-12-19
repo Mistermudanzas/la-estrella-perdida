@@ -471,6 +471,7 @@ function colorGame(el){const Q=[['p_sol','#ffc83d'],['p_hierba','#4cd48a'],['p_m
   round()}
 /* minijuego: escribir un nombre con letras */
 const norm=s=>s.toUpperCase().replace(/Ñ/g,'#').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/#/g,'Ñ').replace(/[^A-ZÑ]/g,'');
+const spellName=c=>{if(c.escribir)return c.escribir;const d={papa:'Marc',mama:'Ingrid'}[slug(c.name)];if(d)return d;const w=String(c.name||'').trim().split(/\s+/);return w[w.length-1]||c.name};
 const letKey=l=>l==='Ñ'?'nn':l.toLowerCase();
 function spell(el,word,done,area){const W=[...norm(word)].slice(0,9);let i=0;
   const host=area||$('#scene');const box=document.createElement('div');box.className='slots';box.innerHTML=W.map(()=>'<span></span>').join('');host.appendChild(box);
@@ -482,7 +483,7 @@ function spell(el,word,done,area){const W=[...norm(word)].slice(0,9);let i=0;
 /* amigos del cole */
 function amigosGame(el){const F=friends();let k=0;const scene=$('#scene');
   const nextF=async()=>{if(k>=F.length){sfx.fanfare();confetti();await playN('amigos_ok');go('pista3');return}const f=F[k];
-    scene.querySelector('.who').innerHTML=face(f.id,110);await wait(50);spell(el,f.name.split(' ')[0],()=>{k++;nextF()});const my=tok;await wait(200);if(my===tok)playC(f,'hola')};
+    scene.querySelector('.who').innerHTML=face(f.id,110);await wait(50);spell(el,spellName(f),()=>{k++;nextF()});const my=tok;await wait(200);if(my===tok)playC(f,'hola')};
   nextF()}
 /* minijuego: ¿quién habla? */
 function quienGame(el){let r=0;const pool=cfg.chars;
@@ -572,7 +573,7 @@ function recLink(c){const base=location.href.replace(/[#?].*$/,'').replace(/inde
 function waLink(c){const msg=`Hola! Estic preparant un conte de Nadal per a la Gina i tu hi surts. M'ajudes a posar-hi la teva veu? Entra en aquest enllaç, grava les teves frases (és molt fàcil, són ${linesFor(c).length}) i prem «Enviar a en Marc»:\n${recLink(c)}`;return 'https://wa.me/?text='+encodeURIComponent(msg)}
 function charCard(c){const ls=linesFor(c);const done=ls.filter(k=>media['voz:'+c.id+':'+k]).length;
   return `<div class="pcard" data-id="${esc(c.id)}"><div class="ptop"><label class="fotobtn">${face(c.id,84)}<small>Foto</small><input type="file" accept="image/*" hidden data-foto></label>
-   <div class="f"><input type="text" data-name value="${esc(c.name)}" aria-label="Nombre">
+   <div class="f"><input type="text" data-name value="${esc(c.name)}" aria-label="Nombre"><input type="text" data-esc value="${esc(c.escribir||'')}" placeholder="Nombre que escribe Gina: ${esc(spellName(c))}" aria-label="Nombre que escribe Gina">
    <div class="flags"><select data-papel aria-label="Papel" style="width:auto"><option value="">Sin papel especial</option><option value="guia" ${c.papel==='guia'?'selected':''}>Guía</option><option value="guardian" ${c.papel==='guardian'?'selected':''}>Guardián del castillo</option></select>
    <label><input type="checkbox" data-flag="acompanar" ${c.acompanar?'checked':''}>Puede acompañar</label><label><input type="checkbox" data-flag="ayudar" ${c.ayudar?'checked':''}>Puede ayudar al final</label><label><input type="checkbox" data-flag="amigo" ${c.amigo?'checked':''}>Amigo/a del cole</label></div></div></div>
    <details><summary>Frases y voz (${done} de ${ls.length} grabadas)</summary>
@@ -587,6 +588,7 @@ function drawPapas(){
   $('#charsBox').querySelectorAll('.pcard').forEach(card=>{const c=byId(card.dataset.id);const q=s=>card.querySelector(s);
     q('[data-foto]').onchange=e=>{const f=e.target.files[0];if(f)setPhoto(c.id,f)};
     q('[data-name]').onchange=e=>{c.name=e.target.value.trim()||'Alguien';saveCfg();drawPapas()};
+    q('[data-esc]').onchange=e=>{c.escribir=e.target.value.trim();saveCfg();drawPapas()};
     q('[data-papel]').onchange=e=>{const v=e.target.value;if(v)cfg.chars.forEach(o=>{if(o.papel===v)o.papel=''});c.papel=v;saveCfg();drawPapas()};
     card.querySelectorAll('[data-flag]').forEach(x=>x.onchange=()=>{c[x.dataset.flag]=x.checked;saveCfg();drawPapas()});
     card.querySelectorAll('.linea').forEach(li=>{const k=li.dataset.k;
@@ -659,7 +661,7 @@ const G={
      E.querySelectorAll('.letra').forEach(b=>b.onclick=async()=>{stopAll();const my=tok;if(b.dataset.l===target){sfx.ok();confetti();E.querySelectorAll('.letra').forEach(x=>x.disabled=true);await playN('bien'+(1+Math.floor(Math.random()*3)));if(my===tok){round();ask()}}else{shake(b);sfx.no();await playN('l_'+b.dataset.l);if(my===tok)ask()}});return ask};
    const ask=round();playN('letras').then(()=>ask())},
  nombres(S,E){S.style.background='#ffe9d1';const L=shuffle(cfg.chars);let i=0;
-   const nextN=async()=>{S.innerHTML=`<div class="who" style="bottom:12px">${face(L[i%L.length].id,120)}</div>`;const c=L[i%L.length];spell(E,c.name.split(' ')[0],async()=>{sfx.fanfare();confetti();await playC(c,'hola');i++;nextN()},S);hubRepeat=()=>playC(c,'hola');await wait(200);playC(c,'hola')};nextN()},
+   const nextN=async()=>{S.innerHTML=`<div class="who" style="bottom:12px">${face(L[i%L.length].id,120)}</div>`;const c=L[i%L.length];spell(E,spellName(c),async()=>{sfx.fanfare();confetti();await playC(c,'hola');i++;nextN()},S);hubRepeat=()=>playC(c,'hola');await wait(200);playC(c,'hola')};nextN()},
  musica(S,E){S.style.display='none';const N=[[262,'Do','#e53935'],[294,'Re','#ff8f1f'],[330,'Mi','#ffd23f'],[349,'Fa','#43b649'],[392,'Sol','#2f7de1'],[440,'La','#8e4ec6'],[494,'Si','#ff7eb6'],[523,'Do','#e53935']];
    const SONG=[0,0,4,4,5,5,4,3,3,2,2,1,1,0,4,4,3,3,2,2,1,4,4,3,3,2,2,1,0,0,4,4,5,5,4,3,3,2,2,1,1,0];
    E.innerHTML=`<div class="xilo">${N.map(([f,t,c],i)=>`<button class="tecla" data-i="${i}" style="background:${c};height:${260-i*18}px">${t}</button>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn" id="cancion">${shapeSvg('estrella','#2a1d00').replace('class="shape"','style="width:30px;height:30px"')} Canción</button></div>`;
