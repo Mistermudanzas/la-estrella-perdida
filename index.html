@@ -643,14 +643,18 @@ const G={
  colorear(S,E){S.style.display='none';const L=['estrella','casa','flor','pez','gato'];let i=0;
    const go=()=>{paint(E,L[i%L.length],()=>{sfx.fanfare();confetti();playN('bien'+(1+i%3))});const b=document.createElement('button');b.className='btn ghost';b.textContent='Otro dibujo';b.onclick=()=>{i++;sfx.pop();go()};E.appendChild(b)};go();say1('colorear')},
  parejas(S,E){S.style.display='none';
-   const withPh=cfg.chars.filter(c=>media['foto:'+c.id]);const usePh=withPh.length>=3;
-   const icons=Object.entries(FORMSVG).map(([k,p],i)=>`<svg viewBox="0 0 100 100" fill="${PAL[i][1]}">${p}</svg>`).concat([shapeSvg('luna','#ffd23f'),shapeSvg('arbol','#43b649'),CITEMS.pez]);
-   const base=usePh?shuffle(withPh).slice(0,6).map(c=>face(c.id,80)):shuffle(icons).slice(0,6);
-   let cards=shuffle([...base.keys(),...base.keys()]);let open=[],done=0,lock=false;
-   E.innerHTML=`<div class="cartas">${cards.map((v,i)=>`<button class="carta" data-v="${v}" aria-label="Carta"><span class="cara">${base[v]}</span></button>`).join('')}</div>`;
+   const LV=[3,4,6,8,10];let lv=0;try{lv=Math.min(LV.length-1,+localStorage.getItem('estrella-parejas')||0)}catch(e){}
+   const n=LV[lv];
+   const photos=shuffle(cfg.chars.filter(c=>media['foto:'+c.id])).map(c=>face(c.id,80));
+   const icons=shuffle(Object.entries(FORMSVG).map(([k,p],i)=>`<svg viewBox="0 0 100 100" fill="${PAL[i][1]}">${p}</svg>`).concat([shapeSvg('luna','#ffd23f'),shapeSvg('arbol','#43b649'),CITEMS.pez,CITEMS.manzana,CITEMS.seta,CITEMS.mariposa,shapeSvg('corazon','#ff7eb6'),ITEMS.copo.replace('stroke="#fff"','stroke="#2f7de1"')]));
+   const base=photos.concat(icons).slice(0,n);
+   let open=[],done=0,lock=false;const cards=shuffle([...base.keys(),...base.keys()]);const cols=n<=3?3:n<=8?4:5;
+   E.innerHTML=`<p class="q" style="font-size:24px;margin:0">Nivel ${lv+1}</p><div class="cartas" style="grid-template-columns:repeat(${cols},minmax(0,1fr));width:min(100%,${cols*130}px)">${cards.map(v=>`<button class="carta" data-v="${v}" aria-label="Carta"><span class="cara">${base[v]}</span></button>`).join('')}</div>`;
    E.querySelectorAll('.carta').forEach(b=>b.onclick=async()=>{if(lock||b.classList.contains('vuelta')||b.classList.contains('hecha'))return;b.classList.add('vuelta');sfx.pop();open.push(b);
      if(open.length===2){lock=true;const[a,c]=open;open=[];if(a.dataset.v===c.dataset.v){await wait(300);a.classList.add('hecha');c.classList.add('hecha');sfx.ok();done++;lock=false;
-         if(done===base.length){sfx.fanfare();confetti();await playN('parejas_ok');const r=document.createElement('button');r.className='btn';r.textContent='Otra vez';r.onclick=()=>startGame('parejas');E.appendChild(r)}}
+         if(done===base.length){sfx.fanfare();confetti();const up=lv<LV.length-1;try{localStorage.setItem('estrella-parejas',up?lv+1:lv)}catch(e){}await playN('parejas_ok');
+           const r=document.createElement('button');r.className='btn';r.textContent=up?'¡Siguiente nivel!':'Otra vez';r.onclick=()=>startGame('parejas');E.appendChild(r);
+           if(lv>0){const d=document.createElement('button');d.className='btn ghost';d.textContent='Más fácil';d.onclick=()=>{try{localStorage.setItem('estrella-parejas',Math.max(0,lv-1))}catch(e){}startGame('parejas')};E.appendChild(d)}}}
        else{await wait(900);a.classList.remove('vuelta');c.classList.remove('vuelta');lock=false}}});
    say1('parejas')},
  contar(S,E){S.style.background='#d9f7e6';countGame(E,0,null,S,10);say1('cuantos')},
