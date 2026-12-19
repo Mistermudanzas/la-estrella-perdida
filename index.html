@@ -361,12 +361,13 @@ const pic=k=>bg(k).replace('class="bg"','class="pic"');
 /* ---------- sonido ---------- */
 let sound=true,tok=0,curStop=null;
 const missing=new Set();
+const slug=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function stopAll(){tok++;if(curStop){const f=curStop;curStop=null;f()}try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.face.talk').forEach(f=>f.classList.remove('talk'))}
 function playUrl(u){return new Promise(res=>{if(!sound)return res('ok');let done=false;const fin=v=>{if(done)return;done=true;if(curStop===stop)curStop=null;res(v)};const a=new Audio(u);const stop=()=>{try{a.pause()}catch(e){}fin('stop')};curStop=stop;a.onended=()=>fin('ok');a.onerror=()=>fin('err');a.play().catch(e=>fin(e&&e.name==='NotAllowedError'?'stop':'err'))})}
 function say(t,pitch=1,lang='es'){return new Promise(res=>{if(!sound||!t||!('speechSynthesis' in window))return res();let done=false;const fin=()=>{if(!done){done=true;res()}};try{const u=new SpeechSynthesisUtterance(t);u.lang=lang==='ca'?'ca-ES':'es-ES';u.rate=.95;u.pitch=pitch;const vs=speechSynthesis.getVoices();const v=lang==='ca'?(vs.find(v=>/^ca/i.test(v.lang))||vs.find(v=>/^es[-_]ES/i.test(v.lang))):(vs.find(v=>/^es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang)));if(v)u.voice=v;u.onend=fin;u.onerror=fin;curStop=()=>{try{speechSynthesis.cancel()}catch(e){}fin()};speechSynthesis.speak(u);setTimeout(fin,t.length*110+2500)}catch(e){fin()}})}
 async function playN(id){if(!missing.has(id)){const r=await playUrl('audio/'+id+'.mp3');if(r!=='err')return;missing.add(id)}await say(NT[id]||'')}
 async function playC(c,k){const f=document.querySelector(`#scene .face[data-f="${c.id}"]`);f&&f.classList.add('talk');
-  const u=media['voz:'+c.id+':'+k];let r='err';if(u)r=await playUrl(u);if(r==='err')await say(lineText(c,k),1+((cfg.chars.indexOf(c)%3)-1)*.15,'ca');f&&f.classList.remove('talk')}
+  const u=media['voz:'+c.id+':'+k];let r='err';if(u)r=await playUrl(u);const fk='fam:'+slug(c.name)+'_'+k;if(r==='err'&&!missing.has(fk)){r=await playUrl('familia/'+slug(c.name)+'_'+k+'.mp3');if(r==='err')missing.add(fk)}if(r==='err')await say(lineText(c,k),1+((cfg.chars.indexOf(c)%3)-1)*.15,'ca');f&&f.classList.remove('talk')}
 async function playR(i){const H=cfg.hunts[i];if(H.room!=='otro')return playN('r_'+H.room);await say(roomText(i))}
 async function playSeq(seq){stopAll();const my=tok;if(!sound)return;
   for(const it of seq){if(my!==tok)return;if(it.n)await playN(it.n);else if(it.c)await playC(it.c,it.k);else if(it.r!==undefined)await playR(it.r);else if(it.wait)await wait(it.wait)}}
