@@ -96,6 +96,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
 .letras button.usada{visibility:hidden}
 .letras button.pista{border-color:var(--gold);box-shadow:0 0 0 6px var(--gold)}
 .huecos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.huecos span[data-h]{cursor:pointer}
 .huecos span{width:62px;height:72px;border-radius:14px;background:var(--deep);border-bottom:6px solid var(--c,var(--gold));display:grid;place-items:center;font-size:42px;font-weight:800;color:var(--gold);line-height:1}
 .huecos svg{width:38px;height:38px}
 .dibujo{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
@@ -110,7 +111,8 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
 .barra{width:min(100%,520px);height:26px;border-radius:999px;background:var(--deep);overflow:hidden;border:3px solid #ffffff30}
 .barra i{display:block;height:100%;width:0;background:var(--gold);border-radius:999px}
 .mem{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;width:min(100%,760px)}
-.mem.p4{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,520px)}
+.mem.p8{grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,920px)}
+@media(max-width:820px){.mem.p8{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,520px)}}
 @media(max-width:640px){.mem{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .carta{aspect-ratio:1;border-radius:20px;border:4px solid #ffffff30;background:var(--card);padding:0;cursor:pointer;display:grid;place-items:center}
 .carta svg{width:66%;height:66%;filter:none}
@@ -219,8 +221,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ---------- las seis tarjetas ---------- */
-const SH=[{k:'luna',name:'la luna',color:'#ffc83d',letra:'B'},{k:'corazon',name:'el corazón',color:'#ff5c8a',letra:'R'},{k:'estrella',name:'la estrella',color:'#5ad1ff',letra:'I'},
-  {k:'arbol',name:'el árbol',color:'#4cd48a',letra:'L'},{k:'sol',name:'el sol',color:'#ffb36b',letra:'L'},{k:'regalo',name:'el regalo',color:'#c9a3ff',letra:'A'}];
+const MAGICA='EQUIPO';   /* las letras van en las tarjetas desordenadas: hay que formar la palabra al final */
+const SH=[{k:'luna',name:'la luna',color:'#ffc83d',letra:'P'},{k:'corazon',name:'el corazón',color:'#ff5c8a',letra:'E'},{k:'estrella',name:'la estrella',color:'#5ad1ff',letra:'O'},
+  {k:'arbol',name:'el árbol',color:'#4cd48a',letra:'U'},{k:'sol',name:'el sol',color:'#ffb36b',letra:'Q'},{k:'regalo',name:'el regalo',color:'#c9a3ff',letra:'I'}];
 const SHP={
   luna:c=>`<path fill="${c}" d="M66 8A44 44 0 1 0 92 74 36 36 0 1 1 66 8Z"/>`,
   corazon:c=>`<path fill="${c}" d="M50 90C15 64 4 46 4 32 4 14 18 6 30 6c10 0 17 6 20 14 3-8 10-14 20-14 12 0 26 8 26 26 0 14-11 32-46 58Z"/>`,
@@ -228,6 +231,7 @@ const SHP={
   sol:c=>`<circle cx="50" cy="50" r="22" fill="${c}"/><path d="M50 6v12M50 82v12M6 50h12M82 50h12M19 19l8 8M73 73l8 8M81 19l-8 8M27 73l-8 8" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none"/>`,
   arbol:c=>`<polygon fill="${c}" points="50,4 80,44 64,44 90,78 10,78 36,44 20,44"/><rect x="42" y="78" width="16" height="16" fill="#8a5a2b"/>`,
   regalo:c=>`<rect x="12" y="42" width="76" height="52" rx="6" fill="${c}"/><rect x="6" y="28" width="88" height="20" rx="6" fill="${c}"/><path d="M50 28v66" stroke="#fff8ea" stroke-width="10"/><path d="M50 28C34 6 16 14 28 26ZM50 28C66 6 84 14 72 26Z" fill="#fff8ea"/>`,
+  copo:c=>`<path d="M50 8v84M14 29l72 42M14 71l72-42M50 8l-10 10M50 8l10 10M50 92l-10-10M50 92l10-10" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none"/>`,
   campana:c=>`<path fill="${c}" d="M50 10c-18 0-28 14-28 34 0 16-6 24-12 30h80c-6-6-12-14-12-30 0-20-10-34-28-34Z"/><circle cx="50" cy="84" r="9" fill="${c}"/>`};
 SH.forEach(s=>{s.de=s.name.startsWith('el ')?'del '+s.name.slice(3):'de '+s.name});
 const shapeSvg=(k,c,cls='shape')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${SHP[k](c)}</svg>`;
@@ -280,7 +284,7 @@ const NT={
  j5:'Las campanas suenan en un orden secreto.',
  j6:'Hay que ordenar los regalos del trineo.',
  turno:'¡Cambio de turno! Mirad en la pantalla a quién le toca.',
- cuenta:'¿Cuántas estrellas hay? Cuéntalas con el dedo.',
+ cuenta:'¿Cuántas estrellas hay? Cuenta solo las estrellas, con el dedo.',
  cuenta_no:'Casi. Cuéntalas otra vez, despacito.',
  opera:'Resuelve la operación, y toca el número que sale.',
  opera_no:'Casi. Piénsalo otra vez. Tu equipo puede ayudarte.',
@@ -309,7 +313,9 @@ const NT={
  rayo4:'¡Muy bien, equipo! Ya tenéis cuatro rayos de la estrella.',rayo5:'¡Genial, equipo! Ya tenéis cinco rayos. ¡Solo falta uno!',rayo6:'¡Lo habéis conseguido! Ya tenéis los seis rayos.',
  palabra:'¡Tenéis los seis rayos! Para encender la estrella hace falta la palabra mágica. Cada tarjeta tiene una letra grande: miradlas bien.',
  q_no:'Esa no es. Mira la letra grande de la tarjeta.',
- brilla:'La palabra mágica es… ¡Brilla! A la de tres, gritadla todos juntos, y tocad la estrella. Una, dos y… ¡tres!',
+ ordenad:'¡Ya tenéis las seis letras! Pero están desordenadas. Ordenadlas entre todos para formar la palabra mágica. Una pista: es lo que sois vosotros cuando jugáis juntos y os ayudáis.',
+ ordenad_no:'Casi, pero esa no es la palabra mágica. Probad otra vez.',
+ magica:'La palabra mágica es… ¡Equipo! A la de tres, gritadla todos juntos, y tocad la estrella. Una, dos y… ¡tres!',
  fin:'¡La estrella vuelve a brillar en el cielo! Equipo, lo habéis conseguido juntos.',
  oro:'Sois un equipo de oro.',plata:'Sois un equipo de plata.',bronce:'Sois un equipo de bronce.',
  bien1:'¡Muy bien!',bien2:'¡Genial!',bien3:'¡Eso es!'
@@ -412,14 +418,18 @@ function turnos(el,ronda,fin,pre=''){const n=cfg.players.length;let k=0;
 
 /* prueba 1: el candado */
 function pregunta(lvl){
-  if(lvl===1){const r=ri(3,9);return {r,html:estrellitas(r),cap:'¿Cuántas estrellas hay?',say:'cuenta',mal:'cuenta_no'}}
+  if(lvl===1){const r=ri(5,9),m=ri(3,5),xs=shuffle([...Array(r).fill('estrella'),...Array.from({length:m},(_,j)=>j%2?'luna':'corazon')]);   /* contar solo las estrellas entre otros dibujos */
+    return {r,html:xs.map(k=>shapeSvg(k,k==='estrella'?'#ffc83d':k==='luna'?'#8fb8ff':'#ff5c8a','')).join(''),cap:'¿Cuántas estrellas hay?',say:'cuenta',mal:'cuenta_no'}}
   const mal='opera_no',say='opera';
-  if(lvl===2){if(Math.random()<.5){const a=ri(1,8),b=ri(1,9-a);return {r:a+b,html:`${a} + ${b}`,say,mal}}
-    const r=ri(1,8),b=ri(1,10-r);return {r,html:`${r+b} − ${b}`,say,mal}}
-  const t=ri(1,3),r=ri(2,9);
-  if(t===1){const b=ri(6,28);return {r,html:`${r+b} − ${b}`,say,mal}}
-  if(t===2){const a=ri(6,15);return {r,html:`${a} + ? = ${a+r}`,say,mal}}
-  return {r,html:`La mitad de ${2*r}`,say,mal}}
+  if(lvl===2){const t=ri(1,3);
+    if(t===1){const r=ri(4,9),a=ri(1,r-2),b=ri(1,r-a-1);return {r,html:`${a} + ${b} + ${r-a-b}`,say,mal}}
+    if(t===2){const r=ri(2,9),b=ri(Math.max(2,10-r),9);return {r,html:`${r+b} − ${b}`,say,mal}}
+    const r=ri(2,9),a=ri(Math.max(2,10-r),9);return {r,html:`${a} + ? = ${a+r}`,say,mal}}
+  const t=ri(1,4),r=ri(2,9);
+  if(t===1){const b=ri(3,9);return {r,html:`? × ${b} = ${r*b}`,say,mal}}
+  if(t===2){const b=ri(3,9);return {r,html:`${r*b} : ${b}`,say,mal}}
+  if(t===3){const a=ri(2,9),b=ri(2,9),c=a*b-r;if(c>0)return {r,html:`${a} × ${b} − ${c}`,say,mal}}
+  const b=ri(24,88);return {r,html:`${r+b} − ${b}`,say,mal}}
 function candado(el,fin){const dig=cfg.players.map(()=>null);
   const cab=()=>`<div class="slots" aria-label="Candado">${dig.map((d,i)=>`<span class="slot" style="--c:${PCOL[i]}">${d??'?'}</span>`).join('')}</div>`;
   turnos(el,(i,lvl,box,ok)=>{const q=pregunta(lvl);
@@ -435,7 +445,7 @@ function manos(el,fin){const n=cfg.players.length,held=new Set(),cnt=cfg.players
   narrate('j2');
   const prog=$('#prog'),bs=[...el.querySelectorAll('.mano')];
   const win=()=>{if(done)return;done=true;prog.style.width='100%';$('#msg').textContent='¡La puerta se abre!';tono(660);narrate('puerta_ok');setTimeout(()=>{if(prog.isConnected)fin()},1800)};
-  const tick=()=>{if(done||!prog.isConnected)return;if(modo==='hold'){if(held.size===n){const f=(performance.now()-t0)/4000;prog.style.width=Math.min(100,f*100)+'%';if(f>=1)return win()}else prog.style.width='0%'}requestAnimationFrame(tick)};
+  const tick=()=>{if(done||!prog.isConnected)return;if(modo==='hold'){if(held.size===n){const f=(performance.now()-t0)/6000;prog.style.width=Math.min(100,f*100)+'%';if(f>=1)return win()}else prog.style.width='0%'}requestAnimationFrame(tick)};
   bs.forEach((b,i)=>{const up=()=>{if(modo!=='hold')return;held.delete(i);b.classList.remove('on')};
     b.addEventListener('pointerdown',e=>{if(modo!=='hold'||done)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}held.add(i);b.classList.add('on');if(held.size===n)t0=performance.now()});
     b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
@@ -447,31 +457,37 @@ function manos(el,fin){const n=cfg.players.length,held=new Set(),cnt=cfg.players
 /* prueba 3: las letras */
 const INI=[['luna','L'],['corazon','C'],['estrella','E'],['sol','S'],['arbol','A'],['regalo','R'],['campana','C']];
 const PAL2=[['luna','LUNA'],['sol','SOL'],['regalo','REGALO'],['campana','CAMPANA'],['estrella','ESTRELLA'],[null,'NIEVE'],[null,'DUENDE'],[null,'TRINEO']];
-const PAL3=[['TRINEO','Papá Noel viaja montado en él.'],['DUENDE','Pistachín es uno, y tiene las orejas de punta.'],['REGALO','Viene envuelto en papel y con un lazo.'],['CASTILLO','Allí viven los reyes y las princesas.'],['CAMPANA','Cuando la mueves hace din, don.'],['ESTRELLA','Brilla en el cielo por la noche.'],['NAVIDAD','La fiesta que celebramos el 25 de diciembre.'],['NIEVE','Es blanca, fría y cae del cielo en invierno.']];
-PAL2.forEach(([k,w])=>{NT['falta_'+w.toLowerCase()]=`Falta una letra en la palabra ${w.toLowerCase()}. ¿Cuál es?`});PAL3.forEach(([w,d])=>{NT['def_'+w.toLowerCase()]=d});
+const DEFS=[['TRINEO','Papá Noel viaja montado en él.'],['DUENDE','Pistachín es uno, y tiene las orejas de punta.'],['REGALO','Viene envuelto en papel y con un lazo.'],['CASTILLO','Allí viven los reyes y las princesas.'],['CAMPANA','Cuando la mueves hace din, don.'],['ESTRELLA','Brilla en el cielo por la noche.'],['NAVIDAD','La fiesta que celebramos el 25 de diciembre.'],['NIEVE','Es blanca, fría y cae del cielo en invierno.'],
+  ['CHIMENEA','Por ella baja Papá Noel con el saco de regalos.'],['GUIRNALDA','Es larga y brillante, y se cuelga para adornar el árbol.'],['VILLANCICO','Una canción que se canta en Navidad.'],['PANDERETA','Un instrumento redondo con chapitas, que suena en los villancicos.'],['ZAMBOMBA','Un instrumento de Navidad que hace rom, rom, rom.']];
+const PAL2B=['NIEVE','DUENDE','TRINEO','REGALO','CAMPANA'];                                              /* nivel mediano: ordenar una palabra corta */
+const PAL3=['CASTILLO','ESTRELLA','NAVIDAD','CHIMENEA','GUIRNALDA','VILLANCICO','PANDERETA','ZAMBOMBA'];   /* nivel mayor: palabras largas */
+PAL2.forEach(([k,w])=>{NT['falta_'+w.toLowerCase()]=`Falta una letra en la palabra ${w.toLowerCase()}. ¿Cuál es?`});DEFS.forEach(([w,d])=>{NT['def_'+w.toLowerCase()]=d});
 const otras=(c,n,pool)=>shuffle([...pool].filter(x=>x!==c)).slice(0,n);
 const VOC='AEIOU',CON='BCDFGLMNPRST';
+function ordenar(box,w,ok){let tiles=shuffle([...w]);if(tiles.join('')===w)tiles.reverse();let pos=0;const d='def_'+w.toLowerCase();
+  box.innerHTML=`<p class="q">${esc(NT[d])}</p><div class="huecos">${[...w].map(()=>'<span></span>').join('')}</div><div class="letras">${tiles.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><p class="msg" id="msg"></p>`;
+  narrate('ordena',d);
+  const hs=box.querySelectorAll('.huecos span');
+  box.querySelectorAll('.letras button').forEach(b=>b.onclick=()=>{if(pos>=w.length)return;if(b.dataset.c===w[pos]){hs[pos].textContent=w[pos];b.classList.add('usada');b.disabled=true;pos++;tono(500+pos*50,.15);if(pos===w.length)ok()}else fallo(b,'letra_orden')})}
 function opciones(box,q,ok){
   box.innerHTML=`<div class="dibujo">${q.pic?shapeSvg(q.pic,SH.find(s=>s.k===q.pic)?.color||'#ffc83d'):''}${q.word?`<span class="palabra">${q.word}</span>`:''}</div><p class="q">${esc(q.t)}</p><div class="letras">${shuffle(q.opts).map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><p class="msg" id="msg"></p>`;
   narrate(q.say||q.t);let hecho=false;
   box.querySelectorAll('.letras button').forEach(b=>b.onclick=()=>{if(hecho)return;if(b.dataset.c===q.r){hecho=true;tono(880);ok()}else fallo(b,'letra_no')})}
 function letras(el,fin){turnos(el,(i,lvl,box,ok)=>{
-  if(lvl===3){const [w,def]=pick(PAL3);let tiles=shuffle([...w]);if(tiles.join('')===w)tiles.reverse();let pos=0;
-    box.innerHTML=`<p class="q">${esc(def)}</p><div class="huecos">${[...w].map(()=>'<span></span>').join('')}</div><div class="letras">${tiles.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><p class="msg" id="msg"></p>`;
-    narrate('ordena','def_'+w.toLowerCase());
-    const hs=box.querySelectorAll('.huecos span');
-    box.querySelectorAll('.letras button').forEach(b=>b.onclick=()=>{if(pos>=w.length)return;if(b.dataset.c===w[pos]){hs[pos].textContent=w[pos];b.classList.add('usada');b.disabled=true;pos++;tono(500+pos*50,.15);if(pos===w.length)ok()}else fallo(b,'letra_orden')});
-    return}
-  const qs=shuffle(lvl===1?INI:PAL2).slice(0,2).map(x=>{
-    if(lvl===1){const [k,c]=x;return {pic:k,r:c,t:'¿Con qué letra empieza?',say:'ini_'+k,opts:[c,...otras(c,3,'ACEGLMPRST')]}}
-    const [k,w]=x,j=ri(0,w.length-1),c=w[j];return {pic:k,word:w.slice(0,j)+'_'+w.slice(j+1),r:c,t:'¿Qué letra falta?',say:'falta_'+w.toLowerCase(),opts:[c,...otras(c,3,VOC.includes(c)?VOC:CON)]}});
-  opciones(box,qs[0],async()=>{await Promise.race([playN('otra_mas'),wait(2500)]);opciones(box,qs[1],ok)})},
+  if(lvl===3)return ordenar(box,pick(PAL3),ok);
+  const qs=shuffle(lvl===1?INI:PAL2).slice(0,lvl===1?3:1).map(x=>{
+    if(lvl===1){const [k,c]=x;return {pic:k,r:c,t:'¿Con qué letra empieza?',say:'ini_'+k,opts:[c,...otras(c,5,'ABCDEGLMNPRST')]}}
+    const [k,w]=x,j=ri(0,w.length-1),c=w[j];return {pic:k,full:w,word:w.slice(0,j)+'_'+w.slice(j+1),r:c,t:'¿Qué letra falta?',say:'falta_'+w.toLowerCase(),opts:[c,...otras(c,5,VOC.includes(c)?VOC+'YH':CON)]}});
+  /* pequeña: tres dibujos; mediana: una letra que falta y, después, ordenar una palabra corta */
+  const paso=j=>{if(j<qs.length)return opciones(box,qs[j],async()=>{if(j<qs.length-1||lvl===2)await Promise.race([playN('otra_mas'),wait(2500)]);paso(j+1)});
+    if(lvl===2)return ordenar(box,pick(PAL2B.filter(w=>w!==qs[0].full)),ok);ok()};
+  paso(0)},
   fin,'j3')}
 
 /* prueba 4: memoria por turnos */
-function memoria(el,fin){const n=cfg.players.length,pares=cfg.players.some(p=>p.lvl>1)?6:4;
-  const deck=shuffle([...SH.slice(0,pares),...SH.slice(0,pares)]);let open=[],found=0,turn=0,lock=false;
-  el.innerHTML=`<p class="q turnomem" id="tur"></p><div class="mem ${pares===4?'p4':''}">${deck.map((s,j)=>`<button class="carta" data-j="${j}" aria-label="Carta ${j+1}"><span class="dorso">${shapeSvg('estrella','#fff8ea','')}</span><span class="cara">${shapeSvg(s.k,s.color,'')}</span></button>`).join('')}</div>`;
+function memoria(el,fin){const n=cfg.players.length,pares=cfg.players.some(p=>p.lvl>1)?8:6,M=[...SH,{k:'campana',color:'#ffe08a'},{k:'copo',color:'#fff8ea'}].slice(0,pares);
+  const deck=shuffle([...M,...M]);let open=[],found=0,turn=0,lock=false;
+  el.innerHTML=`<p class="q turnomem" id="tur"></p><div class="mem ${pares===8?'p8':''}">${deck.map((s,j)=>`<button class="carta" data-j="${j}" aria-label="Carta ${j+1}"><span class="dorso">${shapeSvg('estrella','#fff8ea','')}</span><span class="cara">${shapeSvg(s.k,s.color,'')}</span></button>`).join('')}</div>`;
   const tur=say=>{const i=turn%n;$('#tur').innerHTML=`${chip(i,46)}<span>Turno de ${esc(pn(i))}</span>`;if(say){const id=nomId(i);if(id)narrate(id);else stopAll()}};
   tur(false);narrate('j4',turnoId(0));
   el.querySelectorAll('.carta').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');open.push(b);tono(600,.12);
@@ -483,7 +499,7 @@ function memoria(el,fin){const n=cfg.players.length,pares=cfg.players.some(p=>p.
 
 /* prueba 5: las campanas */
 function campanas(el,fin){const cols=['#ffc83d','#ff5c8a','#5ad1ff','#7fe0a8'],fr=[523,659,784,1047];
-  turnos(el,(i,lvl,box,ok)=>{const seq=[];while(seq.length<lvl+2){const x=ri(0,3);if(seq.length<2||!(seq.at(-1)===x&&seq.at(-2)===x))seq.push(x)}
+  turnos(el,(i,lvl,box,ok)=>{const seq=[];while(seq.length<lvl+3){const x=ri(0,3);if(seq.length<2||!(seq.at(-1)===x&&seq.at(-2)===x))seq.push(x)}
     let pos=0,busy=true;
     box.innerHTML=`<div class="camp">${cols.map((c,j)=>`<button data-j="${j}" aria-label="Campana ${j+1}">${shapeSvg('campana',c,'')}</button>`).join('')}</div><p class="msg" id="msg">Mira y escucha…</p><button class="btn ghost" id="otra">Escuchar otra vez</button>`;
     const bs=[...box.querySelectorAll('.camp button')],vivo=()=>bs[0].isConnected,m=t=>{const e=$('#msg');if(e)e.textContent=t};
@@ -495,7 +511,7 @@ function campanas(el,fin){const cols=['#ffc83d','#ff5c8a','#5ad1ff','#7fe0a8'],f
   fin,'j5')}
 
 /* prueba 6: ordenar los regalos */
-function regalos(el,fin){turnos(el,(i,lvl,box,ok)=>{const cnt=lvl+3,max=[0,9,30,99][lvl],set=new Set();while(set.size<cnt)set.add(ri(1,max));
+function regalos(el,fin){turnos(el,(i,lvl,box,ok)=>{const cnt=lvl+4,max=[0,12,50,999][lvl],set=new Set();while(set.size<cnt)set.add(ri(lvl===3?10:1,max));
     const desc=lvl===3,nums=[...set],orden=[...nums].sort((a,b)=>desc?b-a:a-b);let pos=0;
     const tid=desc?'reg_desc':'reg_asc',t=NT[tid];
     box.innerHTML=`<p class="q">${t}</p><div class="regalos">${shuffle(nums).map(x=>`<button data-x="${x}" aria-label="Regalo ${x}">${shapeSvg('regalo',PCOL[i],'')}<b>${x}</b></button>`).join('')}</div><p class="msg" id="msg"></p>`;
@@ -504,10 +520,24 @@ function regalos(el,fin){turnos(el,(i,lvl,box,ok)=>{const cnt=lvl+3,max=[0,9,30,
   fin,'j6')}
 
 /* final: la palabra mágica con las letras de las tarjetas */
-function palabra(el,fin){const n=cfg.players.length;let k=0;
-  const sig=()=>{if(!el.isConnected)return;if(k===6){el.innerHTML=`<div class="huecos">${SH.map(s=>`<span style="--c:${s.color}">${s.letra}</span>`).join('')}</div>`;tono(1047,.5);setTimeout(()=>{if(el.isConnected)fin()},1200);return}
+function palabra(el,fin){const n=cfg.players.length,L=MAGICA.length;let k=0;
+  const orden=()=>{const sl=Array(L).fill(null),pista=new Set();let lock=false;   /* sl[i] = índice de la ficha puesta en el hueco i */
+    el.innerHTML=`<p class="q">Ordenad las letras para formar la palabra mágica</p><div class="huecos" id="hw">${sl.map((_,i)=>`<span data-h="${i}"></span>`).join('')}</div><div class="letras">${SH.map((s,j)=>`<button data-j="${j}" data-c="${s.letra}">${s.letra}</button>`).join('')}</div><p class="msg" id="msg"></p><button class="btn ghost" id="ayuda">Necesitamos una pista</button>`;
+    if($('#texto'))$('#texto').textContent=NT.ordenad;narrate('ordenad');
+    const hs=[...el.querySelectorAll('#hw span')],bs=[...el.querySelectorAll('.letras button')];
+    const pinta=()=>{hs.forEach((h,i)=>{h.textContent=sl[i]===null?'':SH[sl[i]].letra;h.style.setProperty('--c',pista.has(i)?'var(--green)':'var(--gold)')});bs.forEach((b,j)=>b.classList.toggle('usada',sl.includes(j)))};
+    const comprueba=()=>{if(sl.includes(null))return;lock=true;
+      if(sl.map(j=>SH[j].letra).join('')===MAGICA){tono(1047,.5);$('#msg').textContent='';setTimeout(()=>{if(el.isConnected)fin()},1200);return}
+      $('#hw').classList.remove('mal');void $('#hw').offsetWidth;$('#hw').classList.add('mal');$('#msg').textContent=NT.ordenad_no;narrate('ordenad_no');
+      setTimeout(()=>{if(!el.isConnected)return;sl.forEach((_,i)=>{if(!pista.has(i))sl[i]=null});lock=false;pinta()},1400)};
+    bs.forEach((b,j)=>b.onclick=()=>{if(lock||sl.includes(j))return;const i=sl.indexOf(null);if(i<0)return;$('#msg').textContent='';sl[i]=j;tono(520+i*50,.12);pinta();comprueba()});
+    hs.forEach((h,i)=>h.onclick=()=>{if(lock||sl[i]===null||pista.has(i))return;sl[i]=null;pinta()});
+    $('#ayuda').onclick=()=>{if(lock)return;const i=[...Array(L).keys()].find(x=>!pista.has(x));if(i===undefined)return;   /* fija la siguiente letra correcta */
+      const j=SH.findIndex((s,q)=>s.letra===MAGICA[i]&&!(sl.includes(q)&&pista.has(sl.indexOf(q))));const at=sl.indexOf(j);if(at>=0)sl[at]=null;if(sl[i]!==null)sl[i]=null;sl[i]=j;pista.add(i);tono(700,.15);pinta();comprueba()};
+    pinta()};
+  const sig=()=>{if(!el.isConnected)return;if(k===6)return orden();
     const sh=SH[k],i=k%n,t=`${pn(i)}, ¿qué letra hay en la tarjeta ${sh.de}?`;
-    el.innerHTML=`<div class="huecos">${SH.map((s,j)=>`<span style="--c:${s.color}">${j<k?s.letra:shapeSvg(s.k,s.color,'')}</span>`).join('')}</div><p class="q">${chip(i,46)} ${esc(t)}</p><div class="letras">${shuffle([sh.letra,...otras(sh.letra,4,'CDEFGMNOPSTU')]).map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><p class="msg" id="msg"></p><button class="btn ghost" id="ayuda">No encontramos esa tarjeta</button>`;
+    el.innerHTML=`<div class="huecos">${SH.map((s,j)=>`<span style="--c:${s.color}">${j<k?s.letra:shapeSvg(s.k,s.color,'')}</span>`).join('')}</div><p class="q">${chip(i,46)} ${esc(t)}</p><div class="letras">${shuffle([sh.letra,...otras(sh.letra,5,'ABCDFGLMNRST')]).map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><p class="msg" id="msg"></p><button class="btn ghost" id="ayuda">No encontramos esa tarjeta</button>`;
     narrate(k===0?'palabra':null,nomId(i),'q_'+sh.k);
     el.querySelectorAll('.letras button').forEach(b=>b.onclick=()=>{if(b.dataset.c===sh.letra){k++;tono(700+k*40,.15);sig()}else fallo(b,'q_no')});
     $('#ayuda').onclick=()=>el.querySelector(`.letras button[data-c="${sh.letra}"]`).classList.add('pista')};
@@ -579,7 +609,7 @@ const SC={
     el.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{E.ti=+b.dataset.j;E.team=EQUIPOS[E.ti][2];go('e3')})}}),
   e3:()=>({bg:'casa',who:TW(),seq:['t'+(E.ti||0),'reglas'],text:`¡Equipo ${E.team||EQUIPOS[0][2]}! ${NT.reglas}`,ui:next('¡Entendido!','p1')}),
   ef1:()=>({bg:'cielo',mini:true,quiet:true,seq:['palabra'],text:NT.palabra,ui:el=>palabra(el,()=>go('ef2'))}),
-  ef2:()=>({bg:'cielo',seq:['brilla'],text:'La palabra mágica es… ¡BRILLA! A la de tres, gritadla todos juntos, y tocad la estrella. Una, dos y… ¡tres!',ui:el=>{el.innerHTML=`<button class="estrellon" id="b1" aria-label="¡Brilla!">${shapeSvg('estrella','#ffc83d','')}</button>`;$('#b1').onclick=()=>{tono(1047,.6);go('efin')}}}),
+  ef2:()=>({bg:'cielo',seq:['magica'],text:`La palabra mágica es… ¡${MAGICA}! A la de tres, gritadla todos juntos, y tocad la estrella. Una, dos y… ¡tres!`,ui:el=>{el.innerHTML=`<button class="estrellon" id="b1" aria-label="Decir la palabra mágica">${shapeSvg('estrella','#ffc83d','')}</button>`;$('#b1').onclick=()=>{tono(1047,.6);go('efin')}}}),
   efin:()=>{const tot=E.stars.reduce((a,c)=>a+(c||0),0);
     const med=tot>=16?'oro':tot>=11?'plata':'bronce';
     return {bg:'final',who:TW(),seq:['fin',med],text:`¡La estrella vuelve a brillar en el cielo! Equipo ${E.team||EQUIPOS[0][2]}, lo habéis conseguido juntos: ${nombres()}. Habéis ganado ${tot} de 18 estrellitas. ${NT[med]}`,
