@@ -35,8 +35,10 @@ button,input,select{font:inherit}
 header{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:1100px;margin:0 auto;flex-wrap:wrap}
 header h1{font-size:28px;margin:0;line-height:1.05;flex:1 1 220px;color:var(--gold);text-wrap:balance}
 header h1 small{display:block;font-size:16px;font-weight:700;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
-.rayos{display:flex;gap:3px}
-.rayos svg{width:28px;height:28px}
+.rayos{display:flex;gap:2px}
+.ry{position:relative;display:inline-grid;place-items:center}
+.ry svg{width:34px;height:34px}
+.ry b{position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:800;color:#2a1d00;line-height:1}
 .icon{background:#ffffff18;border:0;color:var(--ink);border-radius:999px;min-height:48px;min-width:48px;padding:0 16px;cursor:pointer;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .icon svg{width:24px;height:24px}
 </style>
@@ -132,6 +134,72 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
 .regalos svg{width:100%;height:100%;filter:none}
 .regalos b{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-width:56px;padding:3px 8px;border-radius:14px;background:#fff8ea;text-align:center;font-size:32px;font-weight:800;color:#2a1d00;line-height:1.1;font-variant-numeric:tabular-nums}
 .regalos button.hecho{opacity:.3}
+.face{overflow:hidden}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+/* juegos que van cambiando de una partida a otra */
+.serie{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.serie span{width:74px;height:74px;border-radius:16px;background:var(--deep);display:grid;place-items:center;font-size:34px;font-weight:800;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
+.serie span.inc{border:4px dashed var(--gold);color:var(--ink)}
+.serie svg{width:70%;height:70%;filter:none}
+.ops{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.ops button{min-width:100px;min-height:100px;border-radius:22px;border:4px solid #ffffff30;background:var(--card);color:var(--ink);font-size:38px;font-weight:800;cursor:pointer;padding:8px 14px;line-height:1;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-variant-numeric:tabular-nums}
+.ops svg{width:66px;height:66px;filter:none}
+.ops img{width:66px;height:66px;border-radius:50%;object-fit:cover}
+.ops small{font-size:15px;font-weight:700;line-height:1.1}
+.ops.txt button{min-height:64px}
+.ops.txt small{font-size:22px}
+.intr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,72px));gap:8px;justify-content:center;width:100%}
+.intr button{aspect-ratio:1;border-radius:14px;border:3px solid #ffffff22;background:var(--card);padding:9px;cursor:pointer}
+.intr button>span{display:block;width:100%;height:100%}
+.intr svg{width:100%;height:100%;filter:none;display:block}
+.intr button.bien{border-color:var(--green);background:var(--deep)}
+.vent{display:grid;grid-template-columns:repeat(3,minmax(0,124px));gap:12px;justify-content:center;width:100%}
+.vent button{aspect-ratio:1;border-radius:60px 60px 14px 14px;border:6px solid #6b5fb5;background:#0d1440;padding:8px 8px 0;cursor:pointer;overflow:hidden;touch-action:manipulation}
+.vent button>*{width:100%;height:100%;display:block;transform:translateY(112%);transition:transform .12s;filter:none}
+.vent button.on>*{transform:none}
+.vent img{border-radius:50%;object-fit:cover}
+.marcas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.marca{display:inline-flex;align-items:center;gap:8px;background:var(--deep);border:3px solid var(--c);border-radius:999px;padding:4px 16px 4px 4px;font-size:22px;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums}
+.cielo{position:relative;width:100%;height:clamp(300px,50vh,520px);border-radius:24px;background:linear-gradient(#0d1440,#3a3f9a);overflow:hidden;touch-action:none}
+.gota{position:absolute;top:0;left:0;border:0;background:none;padding:0;cursor:pointer;touch-action:none;will-change:transform}
+.gota svg{width:100%;height:100%;filter:drop-shadow(0 0 10px var(--c));display:block}
+.gota img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:5px solid var(--c);box-shadow:0 0 14px var(--c);display:block}
+.tapado{position:relative;width:min(80vw,44vh,330px);aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--deep)}
+.tapado>.fondo{position:absolute;inset:0;display:grid;place-items:center}
+.tapado>.fondo img{width:100%;height:100%;object-fit:cover;display:block}
+.tapado>.fondo svg{width:78%;height:78%;filter:none}
+.tapado>.tapas{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr)}
+.tapas button{border:1px solid #0e1538;background:#6b5fb5;cursor:pointer;padding:0;transition:opacity .25s}
+.tapas button.b{background:#8377d6}
+.tapas button.fuera{opacity:0;pointer-events:none}
+.puz{display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);gap:3px;width:min(86vw,48vh,420px);aspect-ratio:1;background:var(--deep);border-radius:16px;overflow:hidden;padding:3px}
+.puz button{border:0;padding:0;cursor:pointer;background-color:var(--card);background-repeat:no-repeat;border-radius:6px}
+.puz button.sel{outline:5px solid var(--gold);outline-offset:-5px}
+.puz button.bien{box-shadow:inset 0 0 0 4px var(--green)}
+.puz.hecho{gap:0;padding:0}
+.puz.hecho button{border-radius:0;box-shadow:none}
+.modelo{width:120px;height:120px;border-radius:14px;object-fit:cover;border:3px solid #ffffff55}
+.carta .cara.foto{width:84%;aspect-ratio:1}
+.carta .cara.foto img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+/* dibujos en papel que cobran vida */
+.dibs{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.dib{background:var(--card);border-radius:22px;padding:12px;width:230px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:4px solid var(--c)}
+.dib .tema{font-size:20px;font-weight:800;line-height:1.15;margin:0}
+.dib .mues{width:150px;height:150px;border-radius:16px;background:var(--deep);display:grid;place-items:center;overflow:hidden}
+.dib .mues img{width:100%;height:100%;object-fit:contain}
+.dib .mues svg{width:50%;height:50%;filter:none}
+.dib .btn{font-size:19px;min-height:52px;padding:8px 18px}
+.escenario{position:relative;width:100%;height:clamp(300px,52vh,540px);border-radius:24px;overflow:hidden;background:var(--sky2)}
+.escenario>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.baile{position:absolute;left:0;right:0;bottom:7%;display:flex;justify-content:center;align-items:flex-end;gap:3%;padding:0 4%}
+.baile img{width:20%;max-height:44vh;object-fit:contain;transform-origin:50% 100%;filter:drop-shadow(0 6px 6px #0007)}
+#scene .baile{bottom:34%}
+#scene .baile img{width:13%;max-height:40%}
+.b1{animation:b1 .9s ease-in-out infinite}.b2{animation:b2 1.1s ease-in-out infinite}.b3{animation:b3 1.3s ease-in-out infinite}.b4{animation:b4 1s ease-in-out infinite}
+@keyframes b1{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg) translateY(-8%)}}
+@keyframes b2{0%,100%{transform:scale(1.08,.9)}40%{transform:translateY(-22%) scale(.94,1.08)}70%{transform:scale(1.06,.92)}}
+@keyframes b3{0%,100%{transform:translateX(-14%) skewX(6deg)}50%{transform:translateX(14%) skewX(-6deg)}}
+@keyframes b4{0%,50%,100%{transform:none}25%{transform:translateY(-18%) rotate(-12deg)}75%{transform:translateY(-18%) rotate(12deg)}}
 /* búsqueda */
 .hunt{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 
@@ -156,7 +224,9 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
 #fiesta{position:fixed;inset:0;display:none;place-items:center;background:#0b1030dd;z-index:40;text-align:center}
 #fiesta.on{display:grid}
 #fiesta svg{width:min(60vw,300px);animation:spin 1.6s ease-out}
-#fiesta p{font-size:44px;font-weight:800;color:var(--gold);margin:0}
+#fiesta p{font-size:44px;font-weight:800;color:var(--gold);margin:0;line-height:1.2}
+#fiesta .lm{display:block;font-size:28px;color:var(--ink)}
+#fiesta .lm b{font-size:72px;color:var(--gold);vertical-align:middle;margin-left:10px}
 @keyframes spin{from{transform:scale(.2) rotate(-200deg);opacity:0}}
 .fall{animation:fall 2.2s ease-in forwards}
 @keyframes fall{0%{transform:translate(0,0)}80%{transform:translate(-260px,250px)}100%{transform:translate(-260px,250px) scale(1.6);opacity:0}}
@@ -165,6 +235,14 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
   <p id="scanTxt">Enfoca la tarjeta</p>
   <div class="vid"><video id="video" playsinline muted></video><div class="marco"></div></div>
   <button class="btn ghost" id="scanCancel" style="color:#fff">Cerrar cámara</button>
+</div>
+<div id="recorte" role="dialog" aria-label="Recortar foto">
+  <div class="rbox">
+    <p id="rtxt">Mueve la foto con el dedo y ajusta el zoom</p>
+    <div class="rarea" id="rarea"><canvas id="rc" width="600" height="600"></canvas><div class="rmask"></div><div class="rring"></div></div>
+    <input type="range" id="rzoom" min="1" max="5" step="0.01" value="1" aria-label="Zoom">
+    <div class="fila"><button class="btn ghost" id="rcancel">Cancelar</button><button class="btn" id="rok" style="font-size:22px">Usar foto</button></div>
+  </div>
 </div>
 <div id="fiesta"><div><svg viewBox="0 0 100 100"><polygon fill="#ffc83d" points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38"/></svg><p id="fiestaTxt"></p></div></div>
 
@@ -188,23 +266,46 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
 .adiv{margin:2px 0 0;font-size:15px;color:var(--mute)}
 .mini{background:#ffffff1c;color:var(--ink);border:0;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-size:15px;font-weight:700}
 .pcard .mini{grid-column:1/-1;justify-self:start}
+.fotobtn{cursor:pointer;position:relative;display:inline-block}
+.fotobtn small{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a1d00;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800;white-space:nowrap}
+.fila2{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.check{display:flex;gap:10px;align-items:center;font-size:17px;margin:8px 0}
+.check input{width:26px;height:26px;accent-color:var(--gold);flex:none}
+#recorte{position:fixed;inset:0;z-index:60;background:#0b1030ee;display:none;place-items:center;padding:16px}
+#recorte.on{display:grid}
+.rbox{background:var(--card);border-radius:28px;padding:18px;width:min(100%,460px);display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.rbox p{margin:0;font-size:20px;font-weight:700}
+.rarea{position:relative;width:100%;aspect-ratio:1;border-radius:18px;overflow:hidden;touch-action:none;background:#000}
+.rarea canvas{width:100%;height:100%;display:block}
+.rmask{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 0 69.5%,#0b1030b0 70%)}
+.rring{position:absolute;inset:0;margin:auto;width:99%;height:99%;border-radius:50%;border:3px dashed #ffffffaa;pointer-events:none}
+#recorte.cuadrada .rmask,#recorte.cuadrada .rring{display:none}
+#rzoom{width:100%;accent-color:var(--gold);height:44px}
 </style>
 <section id="mayores" aria-label="Zona mayores">
   <div class="wrap">
     <div class="cab"><h2>Zona mayores</h2><button class="btn" id="cerrarMay" style="font-size:20px;min-height:52px">Volver al juego</button></div>
-    <p class="help">Todo se guarda solo en esta tablet.</p>
+    <p class="help">Todo se guarda solo en esta tablet, también las fotos: no se suben a internet.</p>
     <h3>Cómo se prepara</h3>
     <ol>
-      <li>Imprime y recorta las seis tarjetas del PDF.</li>
-      <li>Escribe aquí quién juega y qué edad tiene cada uno: las preguntas se adaptan a cada jugador.</li>
+      <li>Imprime y recorta las seis tarjetas del PDF. Sirven para todas las partidas.</li>
+      <li>Escribe aquí quién juega y qué edad tiene cada uno, y hazles una foto: las preguntas se adaptan a cada jugador y sus caras salen en los juegos.</li>
       <li>Esconde cada tarjeta en el sitio que elijas más abajo. Los niños oirán una adivinanza, no el sitio.</li>
-      <li>Cuando encuentren una tarjeta, la enseñan a la cámara desde el juego. Que las guarden todas: al final necesitan sus letras.</li>
+      <li>Cuando encuentren una tarjeta, la enseñan a la cámara desde el juego y les sale una letra mágica en la pantalla.</li>
     </ol>
+    <p class="help" id="infoMay"></p>
     <h3>Quién juega</h3>
-    <p class="help">De dos a cuatro jugadores. Juegan por turnos en este orden.</p>
+    <p class="help">De dos a cuatro jugadores. Juegan por turnos en este orden. Toca el círculo para poner la foto de cada uno.</p>
     <div class="grid" id="jugBox"></div>
+    <h3>Más caras para los juegos</h3>
+    <p class="help" id="carInfo"></p>
+    <div class="grid" id="carBox"></div>
+    <h3>Dibujar en papel</h3>
+    <label class="check"><input type="checkbox" id="chkDib"><span>Incluir la prueba de dibujar en papel y hacerle una foto (hace falta papel y colores)</span></label>
     <h3>Dónde escondes las tarjetas</h3>
-    <p class="help">Elige sitios que existan en la casa donde vais a jugar. Si pides otra pista, el juego da una más fácil y, a la tercera, dice el sitio. Las adivinanzas que escribas tú las lee la voz de la tablet.</p>
+    <p class="help">Elige sitios que existan en la casa donde vais a jugar. Si piden otra pista, el juego da una más fácil y, a la tercera, dice el sitio. Las adivinanzas que escribas tú las lee la voz de la tablet.</p>
+    <p><button class="mini" id="azar">Escondites nuevos al azar</button></p>
+    <p class="help" id="avisoSp" hidden>Estos son los escondites de la última partida. Cámbialos para que la búsqueda sea nueva.</p>
     <div id="tarBox"></div>
   </div>
 </section>
@@ -221,9 +322,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ---------- las seis tarjetas ---------- */
-const MAGICA='EQUIPO';   /* las letras van en las tarjetas desordenadas: hay que formar la palabra al final */
-const SH=[{k:'luna',name:'la luna',color:'#ffc83d',letra:'P'},{k:'corazon',name:'el corazón',color:'#ff5c8a',letra:'E'},{k:'estrella',name:'la estrella',color:'#5ad1ff',letra:'O'},
-  {k:'arbol',name:'el árbol',color:'#4cd48a',letra:'U'},{k:'sol',name:'el sol',color:'#ffb36b',letra:'Q'},{k:'regalo',name:'el regalo',color:'#c9a3ff',letra:'I'}];
+/* la palabra mágica cambia en cada partida: sus letras salen en la pantalla al encontrar cada tarjeta */
+const PALABRAS=[['EQUIPO','es lo que sois vosotros cuando jugáis juntos y os ayudáis.'],['PRIMAS','así se llaman las hijas de vuestros tíos.'],['TESORO','los piratas lo guardan dentro de un cofre.'],['ABRAZO','se da con los dos brazos, apretando fuerte.'],
+  ['JUNTAS','es lo contrario de separadas.'],['FIESTA','hay música, globos y tarta.'],['BRILLA','es lo que hace una estrella en el cielo.'],['AMIGAS','son las niñas con las que más os gusta jugar.']];
+const SH=[{k:'luna',name:'la luna',color:'#ffc83d'},{k:'corazon',name:'el corazón',color:'#ff5c8a'},{k:'estrella',name:'la estrella',color:'#5ad1ff'},
+  {k:'arbol',name:'el árbol',color:'#4cd48a'},{k:'sol',name:'el sol',color:'#ffb36b'},{k:'regalo',name:'el regalo',color:'#c9a3ff'}];
 const SHP={
   luna:c=>`<path fill="${c}" d="M66 8A44 44 0 1 0 92 74 36 36 0 1 1 66 8Z"/>`,
   corazon:c=>`<path fill="${c}" d="M50 90C15 64 4 46 4 32 4 14 18 6 30 6c10 0 17 6 20 14 3-8 10-14 20-14 12 0 26 8 26 26 0 14-11 32-46 58Z"/>`,
@@ -257,7 +360,25 @@ const SPOTS=[
   {k:'planta',lugar:'en una maceta, entre las hojas',adiv:'Bebo agua y no tengo boca. Tengo hojas y no soy un libro.',pista:'Vive en una maceta.'},
   {k:'frutero',lugar:'en el frutero',adiv:'Aquí descansan las manzanas, los plátanos y las naranjas.',pista:'Está en la cocina o en el comedor, lleno de fruta.'},
   {k:'tele',lugar:'detrás de la tele',adiv:'Tengo una pantalla grande y cuento dibujos y películas, pero no soy una tablet.',pista:'Se enciende con un mando. Mirad por detrás.'},
-  {k:'tio',lugar:'debajo de la manta del Tió',adiv:'Soy un tronco con cara sonriente y barretina roja. Me dais de comer y en Nochebuena me cantáis.',pista:'Lleva una manta para no pasar frío. Mirad debajo.'}];
+  {k:'tio',lugar:'debajo de la manta del Tió',adiv:'Soy un tronco con cara sonriente y barretina roja. Me dais de comer y en Nochebuena me cantáis.',pista:'Lleva una manta para no pasar frío. Mirad debajo.'},
+  {k:'silla',lugar:'debajo de una silla del comedor',adiv:'Tengo cuatro patas y un respaldo, pero no soy un animal. Os sentáis encima de mí para comer.',pista:'Hay varias alrededor de la mesa. Mirad por debajo.'},
+  {k:'alfombra',lugar:'debajo de la alfombra',adiv:'Estoy siempre tumbada en el suelo y todos me pisan, pero nunca me quejo.',pista:'Es blandita y está en el suelo del salón. Levantad una esquina.'},
+  {k:'cortina',lugar:'detrás de la cortina',adiv:'De día me abren para que entre el sol y de noche me cierran. Vivo pegada a la ventana.',pista:'Es de tela y cuelga junto a una ventana. Mirad por detrás.'},
+  {k:'mochila',lugar:'dentro de una mochila',adiv:'Voy colgada de la espalda y llevo dentro los libros y el desayuno.',pista:'La lleváis al cole. Abrid la cremallera.'},
+  {k:'paraguas',lugar:'junto a los paraguas',adiv:'Cuando llueve me abro, y cuando sale el sol me cierro. Conmigo no os mojáis.',pista:'Se guardan cerca de la puerta de la calle.'},
+  {k:'toallas',lugar:'entre las toallas',adiv:'Cuanto más seco, más mojada me quedo. Os espero cuando salís de la ducha.',pista:'Están dobladas en el cuarto de baño. Mirad entre ellas.'},
+  {k:'cepillos',lugar:'junto a los cepillos de dientes',adiv:'Tenemos pelos pero no tenemos cabeza, y os dejamos la sonrisa brillante cada noche.',pista:'Están en el baño, al lado de la pasta de dientes.'},
+  {k:'galletas',lugar:'donde se guardan las galletas',adiv:'Aquí se esconde lo más rico de la merienda. Somos redondas, crujientes, y a veces llevamos chocolate.',pista:'Está en la cocina. Es el sitio donde se guardan las galletas.'},
+  {k:'panera',lugar:'donde se guarda el pan',adiv:'Me compran por la mañana, tengo corteza y miga, y me coméis con tomate o con chocolate. Buscad donde duermo.',pista:'Es el sitio de la cocina donde se guarda el pan.'},
+  {k:'belen',lugar:'en el belén, junto al pesebre',adiv:'Aquí hay una mula, un buey, tres reyes, y un niño en una cuna de paja.',pista:'Son las figuritas de Navidad. Mirad con cuidado, sin mover nada.'},
+  {k:'calcetines',lugar:'en el cajón de los calcetines',adiv:'Vamos de dos en dos y nos ponéis antes que los zapatos. A veces uno de nosotros se pierde en la lavadora.',pista:'Dormimos en un cajón del dormitorio.'},
+  {k:'juguetes',lugar:'en la caja de los juguetes',adiv:'Aquí viven las muñecas, los coches y las piezas de construir.',pista:'Es donde se guardan los juguetes en esta casa.'},
+  {k:'fotos',lugar:'detrás de una foto de la familia',adiv:'Aquí dentro salís todos sonriendo, y nunca os movéis. Tengo marco, pero no soy una puerta.',pista:'Es un retrato de la familia. Mirad por detrás.'},
+  {k:'felpudo',lugar:'debajo del felpudo de la entrada',adiv:'Estoy en el suelo delante de la puerta, y todos se limpian los zapatos en mí.',pista:'Está en la entrada de la casa. Levantadlo.'},
+  {k:'papel',lugar:'detrás de los rollos de papel higiénico',adiv:'Soy blanco, suave y vengo enrollado. Gastáis un poquito de mí cada vez que vais al baño.',pista:'Buscad en el baño, donde se guardan los rollos.'},
+  {k:'escoba',lugar:'junto a la escoba',adiv:'Tengo un palo largo y muchos pelos, y bailo por el suelo para dejarlo limpio.',pista:'Con ella se barre. Buscad donde se guarda.'},
+  {k:'manta',lugar:'debajo de la manta del sofá',adiv:'Soy calentita y blandita. En invierno os tapáis conmigo para ver una película.',pista:'Suele estar doblada en el sofá. Mirad debajo.'},
+  {k:'mesita',lugar:'en la mesita de noche',adiv:'Soy pequeña, duermo al lado de la cama, y guardo el cuento y el vaso de agua.',pista:'Está junto a la cama y tiene un cajón.'}];
 const spotDef=k=>SPOTS.find(s=>s.k===k);
 
 /* ---------- textos del narrador: voz de MIA en audio/eq_<id>.mp3; si falta un audio, lo lee la voz de la tablet ---------- */
@@ -267,16 +388,46 @@ const NT={
  sigue:'La misión del equipo está a medias. ¿Seguís donde lo dejasteis?',
  mayor:'Antes de empezar hace falta un mayor: tiene que escribir quién juega, y esconder las seis tarjetas por la casa.',
  listos:'Si las seis tarjetas ya están escondidas, ¡podéis empezar!',
- e1:'¡Atención, equipo! El duende Pistachín ha roto la estrella en seis rayos, y los ha escondido por toda la casa. Y los ha guardado con pruebas que nadie puede superar solo.',
  e2:'Todo buen equipo necesita un nombre. Elegidlo entre todos.',
  t0:'¡Equipo Las Estrellas Fugaces!',t1:'¡Equipo Las Lunas Valientes!',t2:'¡Equipo Los Cometas Veloces!',t3:'¡Equipo Los Corazones Mágicos!',
  reglas:'Estas son las reglas. En cada prueba jugáis todos. Cuando salga tu nombre en la pantalla, te toca a ti. Los demás pueden ayudar con ideas, pero con las manos quietas. Después de cada prueba, Pistachín os dará una adivinanza para encontrar una tarjeta escondida.',
- p1:'Primera prueba, en el bosque nevado. Pistachín ha cerrado su cofre con un candado de números. Cada uno tiene que descubrir el suyo.',
- p2:'Segunda prueba. La puerta del castillo pesa muchísimo: solo se abre si la empujáis todos a la vez.',
- p3:'Tercera prueba. Pistachín ha desordenado las letras de su libro de hechizos. ¡A ponerlas en su sitio!',
- p4:'Cuarta prueba, en la playa. Las olas han dado la vuelta a las cartas del duende. Hay que encontrar las parejas por turnos.',
- p5:'Quinta prueba. Las campanas del bosque suenan en un orden secreto. Hay que escuchar muy bien, y repetirlo.',
- p6:'Última prueba. El trineo ha volcado, y los regalos se han mezclado. Hay que ordenarlos por su número.',
+ reesconder:'Para una misión nueva, un mayor tiene que volver a esconder las seis tarjetas, en sitios distintos.',
+ ord1:'Primera prueba.',ord2:'Segunda prueba.',ord3:'Tercera prueba.',ord4:'Cuarta prueba.',ord5:'Quinta prueba.',ord6:'Última prueba.',
+ p_candado:'Pistachín ha cerrado su cofre con un candado de números. Cada uno tiene que descubrir el suyo.',
+ p_manos:'La puerta del castillo pesa muchísimo: solo se abre si la empujáis todos a la vez.',
+ p_letras:'Pistachín ha desordenado las letras de su libro de hechizos. ¡A ponerlas en su sitio!',
+ p_memoria:'Pistachín ha puesto todas las cartas boca abajo. Hay que encontrar las parejas por turnos.',
+ p_campanas:'Las campanas del bosque suenan en un orden secreto. Hay que escuchar muy bien, y repetirlo.',
+ p_regalos:'El trineo ha volcado, y los regalos se han mezclado. Hay que ordenarlos por su número.',
+ p_series:'Pistachín ha dejado un camino de dibujos y de números, pero le falta el final. Hay que descubrir cómo sigue.',
+ p_lluvia:'¡Están cayendo estrellas del cielo! Hay que atraparlas antes de que lleguen al suelo, todos a la vez.',
+ p_nombre:'Pistachín ha mezclado las letras de vuestros nombres. ¡A escribirlos otra vez!',
+ p_misterio:'En la torre del castillo hay una foto tapada con baldosas. Hay que adivinar qué se esconde detrás.',
+ p_puzle:'Pistachín ha cortado las fotos en trocitos, y los ha mezclado. ¡Hay que arreglarlas!',
+ p_intruso:'Pistachín ha colado un dibujo diferente entre los demás. Solo unos ojos muy atentos pueden encontrarlo.',
+ p_atrapa:'¡Pistachín anda suelto por el castillo! Se asoma por las ventanas, y se esconde enseguida. ¡A por él!',
+ p_dibujo:'Pistachín quiere dar una fiesta, pero le faltan invitados. ¡Los vais a dibujar vosotros! Preparad papel y colores.',
+ j_series:'Mirad bien la fila, y pensad qué viene después.',
+ j_lluvia:'¡Lluvia de estrellas! Cada uno atrapa las suyas, todos a la vez.',
+ j_nombre:'Hay que escribir los nombres del equipo, letra a letra.',
+ j_misterio:'Detrás de las piezas hay una foto escondida. Destapad solo unas pocas, y adivinad qué foto es.',
+ j_puzle:'Hay que arreglar las fotos rotas, cambiando los trozos de sitio.',
+ j_intruso:'Todos los dibujos parecen iguales, pero uno es diferente.',
+ j_atrapa:'Pistachín se asoma por las ventanas. Hay que tocarlo antes de que se esconda.',
+ j_dibujo:'Cada uno hace un dibujo en un papel. Después le haremos una foto, y el dibujo cobrará vida.',
+ series_q:'¿Qué viene después?',series_no:'Casi. Fíjate bien en cómo sigue la fila, y prueba otra vez.',
+ intruso_q:'¿Cuál es el diferente?',intruso_no:'Ese es igual que los demás. Míralos despacio, uno por uno.',
+ misterio_q:'Destapa unas piezas, y adivina qué foto es.',misterio_no:'Esa no es. Destapa otra pieza, y prueba otra vez.',
+ puzle_q:'Toca dos trozos para cambiarlos de sitio, hasta arreglar la foto.',
+ atrapa_q:'¡Toca al duende cada vez que se asome!',atrapa_solo:'¡Cuidado! Toca solo al duende.',
+ lluvia_ok:'¡Las habéis atrapado todas!',
+ nombre1:'Escribe el nombre, tocando las letras en orden.',nombre2:'Mira bien el nombre, porque se va a esconder. Luego, escríbelo de memoria.',nombre3:'Escribe el nombre al revés: empieza por la última letra.',
+ dib_foto:'Cuando acabéis, haced una foto a cada dibujo. Que se vea el dibujo entero, bien de cerca.',
+ dib_ok:'¡Mirad, el dibujo ha cobrado vida!',
+ dib_baile:'¡Ya están todos los invitados! ¡Que empiece el baile!',
+ letra_magica:'Y dentro del rayo había una letra mágica. Os hará falta al final.',
+ ordenad3:'¡Tenéis los seis rayos, y las seis letras mágicas! Pero las letras están desordenadas. Ordenadlas entre todos para formar la palabra mágica.',
+ otra_mision:'La próxima vez os espera una misión distinta, con pruebas nuevas.',
  j1:'Para abrir el candado, cada uno tiene que descubrir su número.',
  j2:'Poned cada uno un dedo en vuestra estrella, todos a la vez, y no lo levantéis hasta que se llene la barra.',
  j3:'Hay que arreglar las palabras del libro de hechizos.',
@@ -311,30 +462,38 @@ const NT={
  esa_no:'Esa no es. ¡Mirad bien la tarjeta!',
  rayo1:'¡Muy bien, equipo! Ya tenéis un rayo de la estrella.',rayo2:'¡Genial, equipo! Ya tenéis dos rayos de la estrella.',rayo3:'¡Bravo, equipo! Ya tenéis tres rayos de la estrella.',
  rayo4:'¡Muy bien, equipo! Ya tenéis cuatro rayos de la estrella.',rayo5:'¡Genial, equipo! Ya tenéis cinco rayos. ¡Solo falta uno!',rayo6:'¡Lo habéis conseguido! Ya tenéis los seis rayos.',
- palabra:'¡Tenéis los seis rayos! Para encender la estrella hace falta la palabra mágica. Cada tarjeta tiene una letra grande: miradlas bien.',
- q_no:'Esa no es. Mira la letra grande de la tarjeta.',
- ordenad:'¡Ya tenéis las seis letras! Pero están desordenadas. Ordenadlas entre todos para formar la palabra mágica. Una pista: es lo que sois vosotros cuando jugáis juntos y os ayudáis.',
  ordenad_no:'Casi, pero esa no es la palabra mágica. Probad otra vez.',
- magica:'La palabra mágica es… ¡Equipo! A la de tres, gritadla todos juntos, y tocad la estrella. Una, dos y… ¡tres!',
  fin:'¡La estrella vuelve a brillar en el cielo! Equipo, lo habéis conseguido juntos.',
  oro:'Sois un equipo de oro.',plata:'Sois un equipo de plata.',bronce:'Sois un equipo de bronce.',
  bien1:'¡Muy bien!',bien2:'¡Genial!',bien3:'¡Eso es!'
 };
 for(const k of Object.keys(NOMBRE))NT['ini_'+k]=`¿Con qué letra empieza ${NOMBRE[k]}?`;
-SH.forEach(s=>{NT['q_'+s.k]=`¿Qué letra hay en la tarjeta ${s.de}?`});
 SPOTS.forEach(s=>{NT['a_'+s.k]=s.adiv;NT['b_'+s.k]='Segunda pista: '+s.pista;NT['c_'+s.k]=`Pistachín se rinde: la tarjeta está ${s.lugar}.`});
 for(const [k,v] of Object.entries(NOMS))NT['nom_'+k]=`¡Le toca a ${v}!`;
 const SRC={bien1:'audio/bien1.mp3',bien2:'audio/bien2.mp3',bien3:'audio/bien3.mp3'};   /* estos tres ya existen en el juego principal */
+PALABRAS.forEach(([w,p])=>{const k=w.toLowerCase();NT['pista_'+k]='Una pista: '+p;NT['magica_'+k]=`La palabra mágica es… ¡${cap(k)}! A la de tres, gritadla todos juntos, y tocad la estrella. Una, dos y… ¡tres!`});
+SRC.magica_equipo=AUD+'magica.mp3';
+/* cada partida es un capítulo distinto del cuento */
+const CAPS=[['Los seis rayos','¡Atención, equipo! El duende Pistachín ha roto la estrella en seis rayos, y los ha escondido por toda la casa. Y los ha guardado con pruebas que nadie puede superar solo.'],
+  ['El estornudo de Pistachín','¡Equipo, os necesitamos otra vez! Pistachín olió la pimienta de la cocina, y soltó un estornudo tan grande que la estrella salió volando. Sus seis rayos han caído por toda la casa.'],
+  ['El collar del duende','¡Nueva misión, equipo! Mientras la estrella dormía, Pistachín le quitó los rayos para hacerse un collar. Luego le dio vergüenza, y los escondió por la casa.'],
+  ['El viento del norte','¡Equipo, rápido! Esta noche ha soplado el viento del norte, y se ha llevado los rayos de la estrella. Pistachín vio dónde caían, pero solo os lo dirá si superáis sus pruebas.'],
+  ['La fiesta de los duendes','¡Atención, equipo! Los duendes han hecho una fiesta, y han usado los rayos de la estrella como farolillos. Al acabar, Pistachín los guardó por la casa, y ya no se acuerda de dónde.'],
+  ['El escondite de los rayos','¡Equipo, otra aventura! Hoy los rayos de la estrella han querido jugar al escondite, y Pistachín les ha ayudado a esconderse. Para encontrarlos hay que superar seis pruebas.']];
+CAPS.forEach(([t,x],i)=>{NT['c'+(i+1)]=`Capítulo ${['uno','dos','tres','cuatro','cinco','seis'][i]}: ${t}. ${x}`});
 const slug=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 /* ---------- configuración (se guarda en la tablet) ---------- */
 const LV=['','Pequeña: 4 o 5 años','Mediana: 6 o 7 años','Mayor: 8 años o más'];
 const PCOL=['#ffc83d','#ff8fb1','#5ad1ff','#7fe0a8'];
 const MENU='index.html';
-const K_CFG='estrella-equipo-cfg',K_PAR='estrella-equipo-partida';
-const DEF={players:[{name:'',lvl:1},{name:'',lvl:2},{name:'',lvl:3}],spots:['nevera','sofa','zapatos','libros','mesa','arbol'].map(k=>({k,lugar:'',adiv:''})),listo:false};
+const K_CFG='estrella-equipo-cfg',K_PAR='estrella-equipo-partida',K_HIS='estrella-equipo-hist',Q=new URLSearchParams(location.search);
+const uid=()=>Math.random().toString(36).slice(2,8);
+const DEF={players:[{id:'a',name:'',lvl:1},{id:'b',name:'',lvl:2},{id:'c',name:'',lvl:3}],extras:[],dibujo:true,spots:['nevera','sofa','zapatos','libros','mesa','arbol'].map(k=>({k,lugar:'',adiv:''})),listo:false};
 function merge(d){const c=JSON.parse(JSON.stringify(DEF));if(!d)return c;
-  if(Array.isArray(d.players)&&d.players.length>=2)c.players=d.players.slice(0,4).map(p=>({name:String(p&&p.name||'').slice(0,20),lvl:[1,2,3].includes(p&&p.lvl)?p.lvl:2}));
+  if(Array.isArray(d.players)&&d.players.length>=2)c.players=d.players.slice(0,4).map((p,i)=>({id:String(p&&p.id||'abcd'[i]).slice(0,12),name:String(p&&p.name||'').slice(0,20),lvl:[1,2,3].includes(p&&p.lvl)?p.lvl:2}));
+  if(Array.isArray(d.extras))c.extras=d.extras.slice(0,8).filter(x=>x&&x.id).map(x=>({id:String(x.id).slice(0,12),name:String(x.name||'').slice(0,20)}));
+  if(typeof d.dibujo==='boolean')c.dibujo=d.dibujo;
   if(Array.isArray(d.spots))d.spots.slice(0,6).forEach((s,i)=>{if(s&&(s.k==='otro'||spotDef(s.k)))c.spots[i]={k:s.k,lugar:String(s.lugar||''),adiv:String(s.adiv||'')}});
   c.listo=!!d.listo;return c}
 let cfg=merge(null);
@@ -344,10 +503,88 @@ function save(){try{localStorage.setItem(K_CFG,JSON.stringify(cfg))}catch(e){}}
 const pn=i=>(cfg.players[i]&&cfg.players[i].name)||('Jugador '+(i+1));
 const nombres=()=>{const a=cfg.players.map((p,i)=>pn(i));return a.slice(0,-1).join(', ')+' y '+a.at(-1)};
 const conNombres=()=>cfg.players.every(p=>p.name);
-function chip(i,size,cls=''){return `<span class="face ${size<60?'sm':''} ${cls}" style="width:${size}px;height:${size}px;background:${PCOL[i]};font-size:${Math.round(size*.5)}px">${esc(pn(i).trim().charAt(0).toUpperCase())}</span>`}
+function chip(i,size,cls=''){const f=fotoJ(i);return `<span class="face ${size<60?'sm':''} ${cls}" style="width:${size}px;height:${size}px;background:${PCOL[i]};${f?`border-color:${PCOL[i]};`:''}font-size:${Math.round(size*.5)}px">${f?`<img src="${f}" alt="">`:esc(pn(i).trim().charAt(0).toUpperCase())}</span>`}
+/* historial de la tablet: qué juegos, palabras y escondites salieron la última vez, para no repetirlos */
+function hist(){let h=null;try{h=JSON.parse(localStorage.getItem(K_HIS)||'null')}catch(e){}h=h&&typeof h==='object'?h:{};
+  return {n:+h.n||0,g:h.g&&typeof h.g==='object'?h.g:{},w:Array.isArray(h.w)?h.w:[],sp:Array.isArray(h.sp)?h.sp:[],d:+h.d||0}}
+function saveH(h){try{localStorage.setItem(K_HIS,JSON.stringify(h))}catch(e){}}
 function spot(n){const s=cfg.spots[n]||{};
   if(s.k==='otro')return {lugar:s.lugar||'en un sitio secreto',adiv:s.adiv||NT.sin_adiv,pista:NT.frio};
   return spotDef(s.k)||SPOTS[n]}
+
+/* ---------- fotos y dibujos: se guardan solo en esta tablet ---------- */
+const media={},dbs={},DBE='estrella-equipo',DBM='estrella2';   /* DBM es el almacén del cuento principal: de ahí solo se leen sus fotos */
+function idb(n){return dbs[n]||(dbs[n]=new Promise((res,rej)=>{try{const r=indexedDB.open(n,1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(0)}catch(e){rej(e)}}))}
+async function mput(k,blob){if(media[k])URL.revokeObjectURL(media[k]);media[k]=URL.createObjectURL(blob);
+  try{const d=await idb(DBE);await new Promise((res,rej)=>{const t=d.transaction('m','readwrite');t.objectStore('m').put(blob,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
+async function mdel(k){if(media[k]){URL.revokeObjectURL(media[k]);delete media[k]}
+  try{const d=await idb(DBE);await new Promise(res=>{const t=d.transaction('m','readwrite');t.objectStore('m').delete(k);t.oncomplete=res;t.onerror=res})}catch(e){}}
+async function mload(n,pre){try{const d=await idb(n);await new Promise(res=>{const rq=d.transaction('m').objectStore('m').openCursor();
+    rq.onsuccess=()=>{const c=rq.result;if(!c)return res();const k=String(c.key);if(k.startsWith('foto:')||(!pre&&k.startsWith('dib:'))){if(c.value instanceof Blob)media[pre+k]=URL.createObjectURL(c.value)}c.continue()};rq.onerror=()=>res()})}catch(e){}}
+let MAIN=null;try{MAIN=JSON.parse(localStorage.getItem('estrella2-cfg')||'null')}catch(e){}
+function fotoMain(name){if(!MAIN)return null;const s=slug(name);if(!s)return null;
+  if(MAIN.nina&&slug(MAIN.nina.name)===s&&media['main:foto:n'])return media['main:foto:n'];
+  const c=(Array.isArray(MAIN.chars)?MAIN.chars:[]).find(c=>c&&slug(c.name)===s);return (c&&media['main:foto:'+c.id])||null}
+const fotoJ=i=>{const p=cfg.players[i];return p?(media['foto:'+p.id]||fotoMain(p.name)):null};
+/* todas las caras que hay en la tablet: jugadores, las añadidas en la zona de mayores y las del cuento principal */
+function caras(){const out=[],seen=new Set(),add=(id,name,url,de)=>{const s=slug(name);if(!url||!s||seen.has(s))return;seen.add(s);out.push({id,name,url,de})};
+  cfg.players.forEach((p,i)=>add('j'+p.id,pn(i),fotoJ(i),'jugador'));
+  cfg.extras.forEach(x=>add('x'+x.id,x.name,media['foto:x'+x.id],'extra'));
+  if(MAIN){if(MAIN.nina)add('n',MAIN.nina.name,media['main:foto:n'],'cuento');(Array.isArray(MAIN.chars)?MAIN.chars:[]).forEach(c=>c&&add('m'+c.id,c.name,media['main:foto:'+c.id],'cuento'))}
+  return out}
+/* recorte cuadrado de una foto con el dedo; devuelve un lienzo */
+function openCrop(file,{size=400,cuadrada=false,texto='Mueve la foto con el dedo y ajusta el zoom'}={}){return new Promise(async done=>{
+  let img;try{img=await createImageBitmap(file)}catch(e){return done(null)}
+  const c=$('#rc'),g=c.getContext('2d'),area=$('#rarea'),zr=$('#rzoom'),S=600,base=Math.max(S/img.width,S/img.height);
+  let z=1,px=img.width/2,py=img.height/2;const pts=new Map();let pinch=null;
+  const clamp=()=>{const s=base*z,h=S/2/s;px=Math.min(Math.max(px,h),img.width-h);py=Math.min(Math.max(py,h),img.height-h)};
+  const draw=()=>{clamp();const s=base*z;g.fillStyle='#000';g.fillRect(0,0,S,S);g.drawImage(img,S/2-px*s,S/2-py*s,img.width*s,img.height*s)};
+  const setZ=v=>{z=Math.min(5,Math.max(1,v));zr.value=z;draw()};
+  $('#rtxt').textContent=texto;$('#recorte').classList.toggle('cuadrada',cuadrada);zr.value=1;draw();$('#recorte').classList.add('on');
+  const k=()=>S/area.clientWidth/(base*z);
+  area.onpointerdown=e=>{try{area.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z}}};
+  area.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;
+    if(pts.size===2&&pinch){pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const [a,b]=[...pts.values()];setZ(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);return}
+    px-=(e.clientX-p.x)*k();py-=(e.clientY-p.y)*k();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});draw()};
+  area.onpointerup=area.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};
+  area.onwheel=e=>{e.preventDefault();setZ(z*(e.deltaY<0?1.1:0.9))};
+  zr.oninput=()=>setZ(+zr.value);
+  const close=r=>{$('#recorte').classList.remove('on');area.onpointerdown=area.onpointermove=area.onpointerup=area.onpointercancel=area.onwheel=null;done(r)};
+  $('#rcancel').onclick=()=>close(null);
+  $('#rok').onclick=()=>{const o=document.createElement('canvas');o.width=o.height=size;o.getContext('2d',{willReadFrequently:true}).drawImage(c,0,0,size,size);close(o)}})}
+const aBlob=(cv,tipo,q)=>new Promise(res=>cv.toBlob(res,tipo,q));
+/* convierte la foto de un dibujo en papel en un recortable: calcula el color del papel en cada zona (aunque haya sombras suaves), se queda con los trazos y lo que encierran, y quita el papel de fuera */
+function recortable(src){const S=src.width,g=src.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,S,S),d=im.data,N=S*S,G=20,cs=S/G;
+  const cel=[];for(let gy=0;gy<G;gy++)for(let gx=0;gx<G;gx++){const v=[];for(let y=Math.floor(gy*cs);y<Math.floor((gy+1)*cs);y+=2)for(let x=Math.floor(gx*cs);x<Math.floor((gx+1)*cs);x+=2){const o=(y*S+x)*4;v.push([d[o]*.3+d[o+1]*.59+d[o+2]*.11,o])}
+    v.sort((a,b)=>b[0]-a[0]);const [l,o]=v[Math.floor(v.length*.15)];cel.push({x:(gx+.5)/G,y:(gy+.5)/G,l,c:[d[o],d[o+1],d[o+2]]})}
+  /* superficie suave ajustada a las celdas de papel (las más claras); se repite para descartar las celdas pintadas */
+  const base=(p,M)=>M===6?[1,p.x,p.y,p.x*p.x,p.y*p.y,p.x*p.y]:[1,p.x,p.y];
+  const ajusta=(ps,f)=>{const M=ps.length>=60?6:3,A=Array.from({length:M},()=>new Float64Array(M+1));
+    for(const p of ps){const b=base(p,M),v=f(p);for(let i=0;i<M;i++){for(let j=0;j<M;j++)A[i][j]+=b[i]*b[j];A[i][M]+=b[i]*v}}
+    for(let i=0;i<M;i++){A[i][i]+=1e-6;let m=i;for(let r=i+1;r<M;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];const pv=A[i][i]||1e-9;for(let j=i;j<=M;j++)A[i][j]/=pv;
+      for(let r=0;r<M;r++)if(r!==i){const k=A[r][i];if(k)for(let j=i;j<=M;j++)A[r][j]-=k*A[i][j]}}
+    const co=A.map(r=>r[M]);return p=>{const b=base(p,M);let t=0;for(let i=0;i<M;i++)t+=co[i]*b[i];return t}};
+  let ok=cel.slice().sort((a,b)=>b.l-a.l).slice(0,Math.ceil(cel.length*.6)),mod=ajusta(ok,p=>p.l);
+  for(let t=0;t<4;t++){const k=cel.filter(p=>p.l-mod(p)>-12);if(k.length<12)break;ok=k;mod=ajusta(ok,p=>p.l)}
+  const esPapel=new Set(ok),mc=[0,1,2].map(ch=>ajusta(ok,p=>p.c[ch])),pc=new Float32Array(G*G*3);
+  cel.forEach((p,i)=>{for(let ch=0;ch<3;ch++)pc[i*3+ch]=Math.max(40,esPapel.has(p)?p.c[ch]:mc[ch](p))});
+  const tinta=new Uint8Array(N),papel=[0,0,0];
+  for(let y=0;y<S;y++){const fy=Math.min(G-1,Math.max(0,(y+.5)/cs-.5)),y0=Math.min(G-2,Math.floor(fy)),ty=fy-y0;
+    for(let x=0;x<S;x++){const fx=Math.min(G-1,Math.max(0,(x+.5)/cs-.5)),x0=Math.min(G-2,Math.floor(fx)),tx=fx-x0,o=(y*S+x)*4,a=(y0*G+x0)*3,b=a+3,c=a+G*3,e=c+3;let dif=0;
+      for(let ch=0;ch<3;ch++){papel[ch]=(pc[a+ch]*(1-tx)+pc[b+ch]*tx)*(1-ty)+(pc[c+ch]*(1-tx)+pc[e+ch]*tx)*ty;dif=Math.max(dif,papel[ch]-d[o+ch])}
+      if(dif>30)tinta[y*S+x]=1;
+      for(let ch=0;ch<3;ch++)d[o+ch]=Math.min(255,Math.round(d[o+ch]*255/papel[ch]))}}      /* el papel pasa a ser blanco, sin sombras */
+  let nt=0;for(let i=0;i<N;i++)nt+=tinta[i];if(nt<N*.004||nt>N*.6)return null;                 /* no se ve un dibujo sobre papel claro */
+  /* se engordan un poco los trazos para cerrar huecos y se rellena desde los bordes: lo que queda fuera es papel sobrante */
+  const R=3,h=new Uint8Array(N),bar=new Uint8Array(N);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){let v=0;for(let k=Math.max(0,x-R);k<=Math.min(S-1,x+R)&&!v;k++)v=tinta[y*S+k];h[y*S+x]=v}
+  for(let x=0;x<S;x++)for(let y=0;y<S;y++){let v=0;for(let k=Math.max(0,y-R);k<=Math.min(S-1,y+R)&&!v;k++)v=h[k*S+x];bar[y*S+x]=v}
+  const fuera=new Uint8Array(N),pila=new Int32Array(N);let top=0;const mete=i=>{if(!bar[i]&&!fuera[i]){fuera[i]=1;pila[top++]=i}};
+  for(let i=0;i<S;i++){mete(i);mete((S-1)*S+i);mete(i*S);mete(i*S+S-1)}
+  while(top){const i=pila[--top],x=i%S;if(x>0)mete(i-1);if(x<S-1)mete(i+1);if(i>=S)mete(i-S);if(i<N-S)mete(i+S)}
+  let x0=S,y0=S,x1=-1,y1=-1,dentro=0;for(let i=0;i<N;i++){if(fuera[i])d[i*4+3]=0;else{d[i*4+3]=255;dentro++;const x=i%S,y=(i-x)/S;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(dentro<N*.01||dentro>N*.93)return null;
+  g.putImageData(im,0,0);const w=x1-x0+1,hh=y1-y0+1,o=document.createElement('canvas');o.width=w;o.height=hh;o.getContext('2d').drawImage(src,x0,y0,w,hh,0,0,w,hh);return o}
 
 /* ---------- fondos ---------- */
 function starsSvg(n,seed,h=260){let s=seed,out='';const r=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++)out+=`<circle cx="${(r()*800).toFixed(0)}" cy="${(r()*h).toFixed(0)}" r="${(r()*2.2+.6).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.4).toFixed(2)}"/>`;return out}
@@ -378,7 +615,7 @@ const speakerSvg='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5
 const muteSvg='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 let sound=true,tts=null,tok=0,actx=null,curStop=null;const missing=new Set();
 (async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){tts=null}})();
-function stopAll(){tok++;if(curStop){const f=curStop;curStop=null;f()}try{tts?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function stopAll(){tok++;if(musicaStop){musicaStop();musicaStop=null}if(curStop){const f=curStop;curStop=null;f()}try{tts?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function playUrl(u){return new Promise(res=>{if(!sound)return res('ok');let done=false;const fin=v=>{if(done)return;done=true;if(curStop===stop)curStop=null;res(v)};const a=new Audio(u);const stop=()=>{try{a.pause()}catch(e){}fin('stop')};curStop=stop;a.onended=()=>fin('ok');a.onerror=()=>fin('err');a.play().catch(e=>fin(e&&e.name==='NotAllowedError'?'stop':'err'))})}
 async function speak(t){if(!sound||!t)return;
   try{if(tts){await tts.speak(t,{language:'es'});return}}catch(e){if(e&&e.code==='viewer_stopped')return}
@@ -394,10 +631,10 @@ function tono(f,d=.32){if(!sound||!actx)return;try{const o=actx.createOscillator
 $('#sonido').onclick=()=>{sound=!sound;if(!sound)stopAll();drawSound()};
 const drawSound=()=>{$('#sonido').innerHTML=sound?speakerSvg:muteSvg};drawSound();
 $('#repetir').innerHTML=speakerSvg+'<span>Otra vez</span>';
-$('#repetir').onclick=()=>{const s=SC[cur]();narrate(s.seq||{t:s.text})};
+$('#repetir').onclick=()=>{asegura();const s=SC[cur]();narrate(s.seq||{t:s.text})};
 
 /* ---------- partida ---------- */
-const fresh=()=>({on:false,team:'',ti:0,rayos:0,stars:[],nivel:0,at:''});
+const fresh=()=>({on:false,team:'',ti:0,rayos:0,stars:[],nivel:0,at:'',n:0,cap:0,plan:null,word:'',letras:null,dib:null});
 let E=fresh(),cur='inicio';
 function saveE(){try{localStorage.setItem(K_PAR,JSON.stringify({cur,E,t:Date.now()}))}catch(e){}}
 function go(id){stopScan();cur=id;if(id!=='inicio'&&id!=='quien'){E.at=id;E.on=id!=='efin'}saveE();render(true)}
@@ -485,9 +722,10 @@ function letras(el,fin){turnos(el,(i,lvl,box,ok)=>{
   fin,'j3')}
 
 /* prueba 4: memoria por turnos */
-function memoria(el,fin){const n=cfg.players.length,pares=cfg.players.some(p=>p.lvl>1)?8:6,M=[...SH,{k:'campana',color:'#ffe08a'},{k:'copo',color:'#fff8ea'}].slice(0,pares);
+function memoria(el,fin){const n=cfg.players.length,pares=cfg.players.some(p=>p.lvl>1)?8:6,
+  M=[...shuffle(caras()).slice(0,pares).map(c=>({k:'f'+c.id,h:`<span class="cara foto"><img src="${c.url}" alt="${esc(c.name)}"></span>`})),...shuffle([...FIG(),{k:'copo',color:'#fff8ea'}]).map(s=>({k:s.k,h:`<span class="cara">${shapeSvg(s.k,s.color,'')}</span>`}))].slice(0,pares);   /* primero las caras que haya; el resto, dibujos */
   const deck=shuffle([...M,...M]);let open=[],found=0,turn=0,lock=false;
-  el.innerHTML=`<p class="q turnomem" id="tur"></p><div class="mem ${pares===8?'p8':''}">${deck.map((s,j)=>`<button class="carta" data-j="${j}" aria-label="Carta ${j+1}"><span class="dorso">${shapeSvg('estrella','#fff8ea','')}</span><span class="cara">${shapeSvg(s.k,s.color,'')}</span></button>`).join('')}</div>`;
+  el.innerHTML=`<p class="q turnomem" id="tur"></p><div class="mem ${pares===8?'p8':''}">${deck.map((s,j)=>`<button class="carta" data-j="${j}" aria-label="Carta ${j+1}"><span class="dorso">${shapeSvg('estrella','#fff8ea','')}</span>${s.h}</button>`).join('')}</div>`;
   const tur=say=>{const i=turn%n;$('#tur').innerHTML=`${chip(i,46)}<span>Turno de ${esc(pn(i))}</span>`;if(say){const id=nomId(i);if(id)narrate(id);else stopAll()}};
   tur(false);narrate('j4',turnoId(0));
   el.querySelectorAll('.carta').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');open.push(b);tono(600,.12);
@@ -519,29 +757,155 @@ function regalos(el,fin){turnos(el,(i,lvl,box,ok)=>{const cnt=lvl+4,max=[0,12,50
     box.querySelectorAll('.regalos button').forEach(b=>b.onclick=()=>{if(pos>=cnt)return;if(+b.dataset.x===orden[pos]){b.classList.add('hecho');b.disabled=true;pos++;tono(480+pos*60,.15);if(pos===cnt)ok()}else fallo(b,'reg_no')})},
   fin,'j6')}
 
-/* final: la palabra mágica con las letras de las tarjetas */
-function palabra(el,fin){const n=cfg.players.length,L=MAGICA.length;let k=0;
-  const orden=()=>{const sl=Array(L).fill(null),pista=new Set();let lock=false;   /* sl[i] = índice de la ficha puesta en el hueco i */
-    el.innerHTML=`<p class="q">Ordenad las letras para formar la palabra mágica</p><div class="huecos" id="hw">${sl.map((_,i)=>`<span data-h="${i}"></span>`).join('')}</div><div class="letras">${SH.map((s,j)=>`<button data-j="${j}" data-c="${s.letra}">${s.letra}</button>`).join('')}</div><p class="msg" id="msg"></p><button class="btn ghost" id="ayuda">Necesitamos una pista</button>`;
-    if($('#texto'))$('#texto').textContent=NT.ordenad;narrate('ordenad');
-    const hs=[...el.querySelectorAll('#hw span')],bs=[...el.querySelectorAll('.letras button')];
-    const pinta=()=>{hs.forEach((h,i)=>{h.textContent=sl[i]===null?'':SH[sl[i]].letra;h.style.setProperty('--c',pista.has(i)?'var(--green)':'var(--gold)')});bs.forEach((b,j)=>b.classList.toggle('usada',sl.includes(j)))};
-    const comprueba=()=>{if(sl.includes(null))return;lock=true;
-      if(sl.map(j=>SH[j].letra).join('')===MAGICA){tono(1047,.5);$('#msg').textContent='';setTimeout(()=>{if(el.isConnected)fin()},1200);return}
-      $('#hw').classList.remove('mal');void $('#hw').offsetWidth;$('#hw').classList.add('mal');$('#msg').textContent=NT.ordenad_no;narrate('ordenad_no');
-      setTimeout(()=>{if(!el.isConnected)return;sl.forEach((_,i)=>{if(!pista.has(i))sl[i]=null});lock=false;pinta()},1400)};
-    bs.forEach((b,j)=>b.onclick=()=>{if(lock||sl.includes(j))return;const i=sl.indexOf(null);if(i<0)return;$('#msg').textContent='';sl[i]=j;tono(520+i*50,.12);pinta();comprueba()});
-    hs.forEach((h,i)=>h.onclick=()=>{if(lock||sl[i]===null||pista.has(i))return;sl[i]=null;pinta()});
-    $('#ayuda').onclick=()=>{if(lock)return;const i=[...Array(L).keys()].find(x=>!pista.has(x));if(i===undefined)return;   /* fija la siguiente letra correcta */
-      const j=SH.findIndex((s,q)=>s.letra===MAGICA[i]&&!(sl.includes(q)&&pista.has(sl.indexOf(q))));const at=sl.indexOf(j);if(at>=0)sl[at]=null;if(sl[i]!==null)sl[i]=null;sl[i]=j;pista.add(i);tono(700,.15);pinta();comprueba()};
-    pinta()};
-  const sig=()=>{if(!el.isConnected)return;if(k===6)return orden();
-    const sh=SH[k],i=k%n,t=`${pn(i)}, ¿qué letra hay en la tarjeta ${sh.de}?`;
-    el.innerHTML=`<div class="huecos">${SH.map((s,j)=>`<span style="--c:${s.color}">${j<k?s.letra:shapeSvg(s.k,s.color,'')}</span>`).join('')}</div><p class="q">${chip(i,46)} ${esc(t)}</p><div class="letras">${shuffle([sh.letra,...otras(sh.letra,5,'ABCDFGLMNRST')]).map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><p class="msg" id="msg"></p><button class="btn ghost" id="ayuda">No encontramos esa tarjeta</button>`;
-    narrate(k===0?'palabra':null,nomId(i),'q_'+sh.k);
-    el.querySelectorAll('.letras button').forEach(b=>b.onclick=()=>{if(b.dataset.c===sh.letra){k++;tono(700+k*40,.15);sig()}else fallo(b,'q_no')});
-    $('#ayuda').onclick=()=>el.querySelector(`.letras button[data-c="${sh.letra}"]`).classList.add('pista')};
-  sig()}
+/* final: ordenar las seis letras mágicas que han ido saliendo */
+function palabra(el,fin){const W=E.word,L=W.length,T=E.letras,k=W.toLowerCase(),sl=Array(L).fill(null),pista=new Set();let lock=false,ayudas=0;   /* sl[i] = índice de la ficha puesta en el hueco i */
+  el.innerHTML=`<p class="q">Ordenad las letras para formar la palabra mágica</p><div class="huecos" id="hw">${sl.map((_,i)=>`<span data-h="${i}"></span>`).join('')}</div><div class="letras">${T.map((c,j)=>`<button data-j="${j}" data-c="${c}">${c}</button>`).join('')}</div><p class="msg" id="msg"></p><button class="btn ghost" id="ayuda">Necesitamos una pista</button>`;
+  narrate('ordenad3');
+  const hs=[...el.querySelectorAll('#hw span')],bs=[...el.querySelectorAll('.letras button')];
+  const pinta=()=>{hs.forEach((h,i)=>{h.textContent=sl[i]===null?'':T[sl[i]];h.style.setProperty('--c',pista.has(i)?'var(--green)':'var(--gold)')});bs.forEach((b,j)=>b.classList.toggle('usada',sl.includes(j)))};
+  const comprueba=()=>{if(sl.includes(null))return;lock=true;
+    if(sl.map(j=>T[j]).join('')===W){tono(1047,.5);$('#msg').textContent='';setTimeout(()=>{if(el.isConnected)fin()},1200);return}
+    $('#hw').classList.remove('mal');void $('#hw').offsetWidth;$('#hw').classList.add('mal');$('#msg').textContent=NT.ordenad_no;narrate('ordenad_no');
+    setTimeout(()=>{if(!el.isConnected)return;sl.forEach((_,i)=>{if(!pista.has(i))sl[i]=null});lock=false;pinta()},1400)};
+  bs.forEach((b,j)=>b.onclick=()=>{if(lock||sl.includes(j))return;const i=sl.indexOf(null);if(i<0)return;$('#msg').textContent='';sl[i]=j;tono(520+i*50,.12);pinta();comprueba()});
+  hs.forEach((h,i)=>h.onclick=()=>{if(lock||sl[i]===null||pista.has(i))return;sl[i]=null;pinta()});
+  $('#ayuda').onclick=()=>{if(lock)return;
+    if(!ayudas++){$('#msg').textContent=NT['pista_'+k];narrate('pista_'+k);$('#ayuda').textContent='Otra pista: poned una letra';return}   /* primero, la adivinanza; después, letra a letra */
+    const i=[...Array(L).keys()].find(x=>!pista.has(x));if(i===undefined)return;
+    const fijas=new Set([...pista].map(x=>sl[x])),j=T.findIndex((c,q)=>c===W[i]&&!fijas.has(q)),at=sl.indexOf(j);if(at>=0)sl[at]=null;sl[i]=j;pista.add(i);tono(700,.15);$('#msg').textContent='';pinta();comprueba()};
+  pinta()}
+
+/* ---------- juegos que se alternan de una partida a otra ---------- */
+const FIG=()=>[...SH,{k:'campana',color:'#ffe08a'}];
+/* varias rondas seguidas para el mismo jugador */
+function rondas(box,n,una,ok){let j=0;const sig=()=>{if(!box.isConnected)return;una(j,async()=>{j++;if(j>=n)return ok();tono(880);await Promise.race([playN('otra_mas'),wait(2500)]);sig()})};sig()}
+
+/* la fila que sigue: figuras para las pequeñas, números para las mayores */
+function unaSerie(lvl){const F=shuffle(FIG()),fig=s=>({h:shapeSvg(s.k,s.color,''),v:s.k});
+  const figs=(u,len)=>{const r=u[len%u.length],ops=[...new Set(u)];for(const f of F){if(ops.length>=3)break;if(!ops.includes(f))ops.push(f)}
+    return {items:Array.from({length:len},(_,x)=>fig(u[x%u.length])),r:r.k,ops:shuffle(ops).map(fig)}};
+  const nums=(a,r)=>{const d=Math.abs(a[a.length-1]-a[a.length-2])||1,c=shuffle([r+d,r-d,r+1,r-1,r+2,r-2,r+10,r-10].filter(x=>x>0&&x!==r)),ops=[r];for(const x of c){if(ops.length>=4)break;if(!ops.includes(x))ops.push(x)}
+    return {items:a.map(x=>({h:String(x),v:x})),r,ops:shuffle(ops).map(x=>({h:String(x),v:x}))}};
+  const paso=(s,d,n=4)=>nums(Array.from({length:n},(_,x)=>s+d*x),s+d*n);
+  const [a,b,c]=F;
+  if(lvl===1)return figs(...pick([[[a,b],5],[[a,b,c],5],[[a,a,b],5],[[a,b,b],6]]));
+  if(lvl===2){if(Math.random()<.5)return figs(...pick([[[a,b,b,a],6],[[a,a,b,b],6],[[a,b,c,b],7],[[a,b,a,c],7]]));
+    return pick([()=>paso(ri(1,9),2),()=>paso(pick([5,10,15,20]),5),()=>paso(pick([3,10,12,20,25]),10),()=>paso(ri(12,20),-1),()=>paso(pick([20,18,16,30]),-2)])()}
+  return pick([()=>paso(ri(2,30),ri(3,9)),()=>paso(ri(60,99),-ri(4,9)),()=>{const s=ri(2,6);return nums([s,2*s,4*s,8*s],16*s)},
+    ()=>{const s=ri(1,5);return nums([s,s+1,s+3,s+6,s+10],s+15)},()=>{const s=ri(1,9),p=ri(1,3),q=ri(4,6);return nums([s,s+p,s+p+q,s+2*p+q,s+2*p+2*q],s+3*p+2*q)},
+    ()=>{const s=ri(1,3);return nums([0,1,2,3].map(x=>(s+x)*(s+x)),(s+4)*(s+4))}])()}
+function series(el,fin){turnos(el,(i,lvl,box,ok)=>{rondas(box,2,(j,hecho)=>{const q=unaSerie(lvl);let ya=false;
+    box.innerHTML=`<p class="q">¿Qué viene después?</p><div class="serie">${q.items.map(x=>`<span>${x.h}</span>`).join('')}<span class="inc">?</span></div><div class="ops">${q.ops.map(x=>`<button data-v="${x.v}">${x.h}</button>`).join('')}</div><p class="msg" id="msg"></p>`;
+    if(!j)narrate('series_q');
+    box.querySelectorAll('.ops button').forEach(b=>b.onclick=()=>{if(ya)return;if(b.dataset.v===String(q.r)){ya=true;const s=box.querySelector('.inc');s.innerHTML=b.innerHTML;s.classList.remove('inc');hecho()}else fallo(b,'series_no')})},ok)},
+  fin,'j_series')}
+
+/* el intruso: todos iguales menos uno */
+function intruso(el,fin){const T={1:['forma','color'],2:['giro','tono','forma'],3:['inclina','tam','tono2']},EST={giro:'transform:rotate(180deg)',tono:'opacity:.5',inclina:'transform:rotate(28deg)',tam:'transform:scale(.74)',tono2:'opacity:.72'};
+  turnos(el,(i,lvl,box,ok)=>{const tipos=shuffle(T[lvl]);
+    rondas(box,3,(j,hecho)=>{const [c,r]=[[0,0],[4,3],[5,4],[6,5]][lvl],N=c*r,x=ri(0,N-1),t=tipos[j%tipos.length],F=shuffle(FIG().filter(s=>(t!=='giro'&&t!=='inclina')||s.k!=='sol'));
+      const a=F[0],b=t==='forma'?{k:F[1].k,color:a.color}:t==='color'?{k:a.k,color:F[1].color}:a;let ya=false;
+      box.innerHTML=`<p class="q">¿Cuál es el diferente?</p><div class="intr" style="--n:${c}">${Array.from({length:N},(_,k)=>`<button data-j="${k}" aria-label="Dibujo ${k+1}"><span${k===x&&EST[t]?` style="${EST[t]}"`:''}>${shapeSvg((k===x?b:a).k,(k===x?b:a).color,'')}</span></button>`).join('')}</div><p class="msg" id="msg"></p>`;
+      if(!j)narrate('intruso_q');
+      box.querySelectorAll('.intr button').forEach((bt,k)=>bt.onclick=()=>{if(ya)return;if(k===x){ya=true;bt.classList.add('bien');setTimeout(hecho,500)}else fallo(bt,'intruso_no')})},ok)},
+  fin,'j_intruso')}
+
+/* atrapa a Pistachín cuando se asoma */
+const DUENDE='<svg viewBox="0 0 100 100" aria-hidden="true" data-duende="1"><path d="M16 56 2 42l18 2ZM84 56l14-14-18 2Z" fill="#ffd9b3"/><circle cx="50" cy="60" r="30" fill="#ffd9b3"/><path d="M18 48C24 16 44 6 74 4c-6 8-4 18 8 44Z" fill="#2faa5f"/><circle cx="75" cy="6" r="6" fill="#ffc83d"/><rect x="15" y="43" width="70" height="10" rx="5" fill="#ffc83d"/><circle cx="39" cy="64" r="4" fill="#2a1d00"/><circle cx="61" cy="64" r="4" fill="#2a1d00"/><path d="M38 76q12 10 24 0" stroke="#2a1d00" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="29" cy="72" r="5" fill="#ff8fb1" opacity=".7"/><circle cx="71" cy="72" r="5" fill="#ff8fb1" opacity=".7"/></svg>';
+const MUNECO='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="72" r="27" fill="#fff"/><circle cx="50" cy="38" r="20" fill="#fff"/><rect x="34" y="8" width="32" height="15" fill="#2a1d00"/><rect x="25" y="21" width="50" height="5" fill="#2a1d00"/><circle cx="43" cy="35" r="3" fill="#2a1d00"/><circle cx="57" cy="35" r="3" fill="#2a1d00"/><path d="M50 40l17 5-17 3Z" fill="#ff8a3d"/><rect x="33" y="52" width="34" height="8" rx="4" fill="#ff5c8a"/></svg>';
+function atrapa(el,fin){turnos(el,(i,lvl,box,ok)=>{const meta=[0,5,7,9][lvl],vis=[0,1500,1100,850][lvl],pd=[0,0,.2,.35][lvl],H=lvl===1?6:9,otros=TW().filter(x=>x!==i).map(fotoJ).filter(Boolean);let got=0,cur=-1,bueno=true,t=null,ya=false;
+    box.innerHTML=`<p class="q">Atrapa a Pistachín: <span id="cnt">0</span> de ${meta}</p><div class="vent">${Array.from({length:H},(_,j)=>`<button data-j="${j}" aria-label="Ventana ${j+1}"></button>`).join('')}</div><p class="msg" id="msg"></p>`;
+    narrate(pd?'atrapa_solo':'atrapa_q');
+    const bs=[...box.querySelectorAll('.vent button')],vivo=()=>bs[0].isConnected&&!ya,baja=()=>{if(cur>=0)bs[cur].classList.remove('on');cur=-1};
+    const sale=()=>{if(!vivo())return;const antes=cur;baja();let j;do{j=ri(0,H-1)}while(j===antes);bueno=Math.random()>=pd;
+      bs[j].innerHTML=bueno?DUENDE:(otros.length&&Math.random()<.6?`<img src="${pick(otros)}" alt="">`:MUNECO);void bs[j].offsetWidth;bs[j].classList.add('on');cur=j;
+      t=setTimeout(()=>{baja();t=setTimeout(sale,ri(300,700))},vis)};
+    bs.forEach((b,j)=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(!vivo()||j!==cur)return;clearTimeout(t);
+      if(bueno){got++;$('#cnt').textContent=got;tono(700+got*40,.12);baja();if(got>=meta){ya=true;setTimeout(()=>{if(bs[0].isConnected)ok()},400);return}}
+      else{got=Math.max(0,got-1);$('#cnt').textContent=got;fallo(b,'atrapa_solo');baja()}
+      t=setTimeout(sale,ri(300,700))}));
+    t=setTimeout(sale,1200)},
+  fin,'j_atrapa')}
+
+/* lluvia de estrellas: todos a la vez, cada uno las suyas */
+function lluvia(el,fin){const meta=cfg.players.map(p=>[0,5,7,9][p.lvl]),got=meta.map(()=>0),its=new Set();let done=false,last=0,prox=0;
+  el.innerHTML=`<div class="marcas">${cfg.players.map((p,i)=>`<span class="marca" style="--c:${PCOL[i]}">${chip(i,44)}<span id="ll-${i}">0/${meta[i]}</span></span>`).join('')}</div><div class="cielo" id="cielo"></div><p class="msg" id="msg">Cada uno atrapa las suyas</p>`;
+  narrate('j_lluvia');const cielo=$('#cielo');
+  const crea=()=>{const pend=TW().filter(i=>got[i]<meta[i]);if(!pend.length)return;const i=pick(pend),lvl=cfg.players[i].lvl,s=[0,104,86,70][lvl],f=fotoJ(i),b=document.createElement('button');
+    b.className='gota';b.dataset.i=i;b.style.setProperty('--c',PCOL[i]);b.style.width=b.style.height=s+'px';b.setAttribute('aria-label','Estrella de '+pn(i));b.innerHTML=f?`<img src="${f}" alt="">`:shapeSvg('estrella',PCOL[i],'');
+    const it={b,x:ri(0,Math.max(0,cielo.clientWidth-s)),y:-s,v:cielo.clientHeight/[0,5.5,4.4,3.4][lvl]};b.style.transform=`translate(${it.x}px,${it.y}px)`;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();if(done||!its.has(it))return;its.delete(it);b.remove();if(got[i]<meta[i]){got[i]++;$('#ll-'+i).textContent=got[i]+'/'+meta[i];tono(600+got[i]*50,.12)}
+      if(got.every((x,k)=>x>=meta[k])){done=true;its.forEach(o=>o.b.remove());its.clear();$('#msg').textContent='¡Las habéis atrapado todas!';narrate('lluvia_ok');setTimeout(()=>{if(cielo.isConnected)fin()},1800)}});
+    cielo.appendChild(b);its.add(it)};
+  const tick=t=>{if(done||!cielo.isConnected)return;const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(t>=prox){crea();prox=t+ri(450,800)}
+    const hh=cielo.clientHeight;its.forEach(it=>{it.y+=it.v*dt;if(it.y>hh){its.delete(it);it.b.remove()}else it.b.style.transform=`translate(${it.x}px,${it.y}px)`});requestAnimationFrame(tick)};
+  requestAnimationFrame(tick)}
+
+/* los nombres del equipo, letra a letra */
+function nombre(el,fin){const n=cfg.players.length,limpia=s=>[...String(s||'').toLocaleUpperCase('es')].filter(c=>/\p{L}/u.test(c)).join(''),ABC='ABCDEFGHIJLMNOPRSTUV';
+  turnos(el,(i,lvl,box,ok)=>{rondas(box,lvl===1?2:1,(j,hecho)=>{let q=lvl===1&&!j?i:(i+1)%n,w=cfg.players[q].name?limpia(cfg.players[q].name):'';if(w.length<3){w=pick(PAL2B);q=-1}
+      const obj=lvl===3?[...w].reverse():[...w],tiles=shuffle([...obj,...otras('',3,[...ABC].filter(c=>!w.includes(c)).join(''))]),mod=()=>`<span class="palabra">${esc(w)}</span>`;let pos=0,t=null;
+      box.innerHTML=`<div class="dibujo">${q>=0?chip(q,72):''}<span id="mod">${mod()}</span></div><p class="q">${lvl===1?'Escribe este nombre':lvl===2?'Escríbelo de memoria':'Escríbelo al revés'}</p><div class="huecos">${obj.map(()=>'<span></span>').join('')}</div><div class="letras">${tiles.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><p class="msg" id="msg"></p>${lvl===2?'<button class="btn ghost" id="ver">Verlo otra vez</button>':''}`;
+      if(!j)narrate('nombre'+lvl);
+      const tapa=()=>{const m=$('#mod');if(m)m.innerHTML=`<span class="palabra">${'?'.repeat(w.length)}</span>`};
+      if(lvl===2){t=setTimeout(tapa,4500);$('#ver').onclick=()=>{clearTimeout(t);$('#mod').innerHTML=mod();t=setTimeout(tapa,2500)}}
+      const hs=box.querySelectorAll('.huecos span');
+      box.querySelectorAll('.letras button').forEach(b=>b.onclick=()=>{if(pos>=obj.length)return;if(b.dataset.c===obj[pos]){hs[pos].textContent=obj[pos];b.classList.add('usada');b.disabled=true;pos++;tono(500+pos*50,.15);if(pos===obj.length){clearTimeout(t);hecho()}}else fallo(b,'letra_no')})},ok)},
+  fin,'j_nombre')}
+
+/* la foto misteriosa: con las caras de la familia si hay fotos; si no, con dibujos */
+const NOMB2={...NOMBRE,copo:'copo de nieve'};
+function misterio(el,fin){const C=caras(),pool=C.length>=3?C.map(c=>({id:c.id,name:c.name,h:`<img src="${c.url}" alt="">`})):[...FIG(),{k:'copo',color:'#fff8ea'}].map(s=>({id:s.k,name:cap(NOMB2[s.k]),h:shapeSvg(s.k,s.color,'')})),cola=shuffle(pool);let vez=0;
+  turnos(el,(i,lvl,box,ok)=>{const sol=cola[vez++%cola.length],ops=shuffle([sol,...shuffle(pool.filter(x=>x!==sol)).slice(0,Math.min(pool.length,[0,3,4,6][lvl])-1)]),g=[0,3,4,5][lvl],txt=lvl===3;let quedan=[0,3,4,4][lvl],ya=false;
+    box.innerHTML=`<div class="duo"><div class="col"><div class="tapado"><div class="fondo">${sol.h}</div><div class="tapas" style="--n:${g}">${Array.from({length:g*g},(_,j)=>`<button data-j="${j}" class="${(j%g+Math.floor(j/g))%2?'b':''}" aria-label="Pieza ${j+1}"></button>`).join('')}</div></div></div><div class="col"><p class="q" id="qq"></p><div class="ops ${txt?'txt':''}">${ops.map(o=>`<button data-id="${esc(o.id)}">${txt?'':o.h}<small>${esc(o.name)}</small></button>`).join('')}</div><p class="msg" id="msg"></p></div></div>`;
+    const pq=()=>{$('#qq').textContent=quedan>0?`Puedes destapar ${quedan} ${quedan===1?'pieza':'piezas'}`:'¿Qué foto es?'};pq();narrate('misterio_q');
+    box.querySelectorAll('.tapas button').forEach(b=>b.onclick=()=>{if(ya||quedan<=0)return;b.classList.add('fuera');quedan--;tono(520,.1);pq()});
+    box.querySelectorAll('.ops button').forEach(b=>b.onclick=()=>{if(ya)return;if(b.dataset.id===String(sol.id)){ya=true;box.querySelectorAll('.tapas button').forEach(x=>x.classList.add('fuera'));tono(880);setTimeout(()=>{if(box.isConnected)ok()},1300)}else{quedan++;pq();fallo(b,'misterio_no')}})},
+  fin,'j_misterio')}
+
+/* el puzle: la foto de cada uno en trocitos; si no hay fotos, un paisaje del cuento */
+const bgUrl=kind=>'data:image/svg+xml,'+encodeURIComponent(bg(kind).replace('<svg class="bg"','<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"'));
+function puzle(el,fin){const C=caras(),DIB=shuffle(['castillo','bosque','playa','casa','final','cielo']);
+  turnos(el,(i,lvl,box,ok)=>{const url=fotoJ(i)||(C.length?C[i%C.length].url:bgUrl(DIB[i%DIB.length])),[c,r]=[[0,0],[3,2],[3,3],[4,4]][lvl],N=c*r;
+    let p;do{p=shuffle([...Array(N).keys()])}while(p.some((x,j)=>x===j));let sel=-1,ya=false;
+    box.innerHTML=`<div class="duo"><div class="puz" style="--c:${c};--r:${r}">${p.map((_,j)=>`<button data-j="${j}" aria-label="Trozo ${j+1}"></button>`).join('')}</div>${lvl===1?`<div class="col"><img class="modelo" src="${url}" alt=""><p class="msg">Así tiene que quedar</p></div>`:''}</div><p class="msg" id="msg"></p>`;
+    narrate('puzle_q');const bs=[...box.querySelectorAll('.puz button')];
+    const pinta=()=>bs.forEach((b,j)=>{b.dataset.p=p[j];b.style.backgroundImage=`url("${url}")`;b.style.backgroundSize=`${c*100}% ${r*100}%`;b.style.backgroundPosition=`${p[j]%c/(c-1)*100}% ${Math.floor(p[j]/c)/(r-1)*100}%`;b.classList.toggle('sel',j===sel);b.classList.toggle('bien',lvl<3&&p[j]===j)});
+    pinta();
+    bs.forEach((b,j)=>b.onclick=()=>{if(ya)return;if(sel<0){sel=j;tono(520,.08);return pinta()}if(sel===j){sel=-1;return pinta()}
+      [p[sel],p[j]]=[p[j],p[sel]];sel=-1;tono(640,.1);pinta();
+      if(p.every((x,k)=>x===k)){ya=true;box.querySelector('.puz').classList.add('hecho');tono(880);setTimeout(()=>{if(box.isConnected)ok()},1300)}})},
+  fin,'j_puzle')}
+
+/* dibujos en papel que cobran vida y bailan juntos */
+const TEMAS=[['duende','un duende','Dibuja un duende, con su gorro y sus orejas de punta.'],['muneco','un muñeco de nieve','Dibuja un muñeco de nieve, con bufanda y nariz de zanahoria.'],['reno','un reno','Dibuja un reno, con sus cuernos y la nariz roja.'],
+  ['noel','Papá Noel','Dibuja a Papá Noel, con su barba blanca y su saco de regalos.'],['rey','un rey mago','Dibuja un rey mago, con su corona y su capa.'],['estrella','una estrella con cara','Dibuja una estrella con cara, brazos y piernas.'],
+  ['tio','el Tió','Dibuja el Tió, con su barretina roja y su manta.'],['pinguino','un pingüino','Dibuja un pingüino, con gorro y bufanda.'],['tu','a ti con gorro de Navidad','Dibújate a ti, con un gorro de Navidad.']];
+TEMAS.forEach(([k,,t])=>{NT['dib_'+k]=t});
+let musicaStop=null;
+function musica(){if(!sound)return null;const N={C:523,D:587,E:659,F:698,G:784},m='E1 E1 E2 E1 E1 E2 E1 G1 C1 D1 E4 F1 F1 F1 F1 F1 E1 E1 E1 E1 D1 D1 E1 D2 G2'.split(' '),ids=[];let vivo=true;
+  const vuelta=()=>{let t=0;m.forEach(x=>{const d=+x.slice(1);ids.push(setTimeout(()=>{if(vivo)tono(N[x[0]],d*.25)},t));t+=d*270});ids.push(setTimeout(()=>{if(vivo)vuelta()},t+270))};
+  vuelta();return()=>{vivo=false;ids.forEach(clearTimeout)}}
+const bailan=()=>cfg.players.map((p,i)=>E.dib&&E.dib.ok[i]&&media['dib:'+i]?`<img class="b${i%4+1}" src="${media['dib:'+i]}" alt="Dibujo de ${esc(pn(i))}">`:'').join('');
+function dibujo(el,fin){const n=cfg.players.length;
+  if(!E.dib||!Array.isArray(E.dib.t)||E.dib.t.length!==n||E.dib.fin){const H=hist();E.dib={t:cfg.players.map((p,i)=>TEMAS[(H.d+i)%TEMAS.length][0]),ok:cfg.players.map(()=>false),fin:false};H.d=(H.d+n)%TEMAS.length;saveH(H);saveE();cfg.players.forEach((p,i)=>mdel('dib:'+i))}
+  const D=E.dib,tema=i=>TEMAS.find(t=>t[0]===D.t[i])||TEMAS[0],oir=i=>[nomId(i),'dib_'+tema(i)[0]];
+  const baile=()=>{stopAll();el.innerHTML=`<div class="escenario">${bg('final')}<div class="baile">${bailan()}</div></div><button class="btn" id="sigue">¡Seguir la misión!</button>`;
+    $('#texto').textContent=NT.dib_baile;dicho('dib_baile',6000).then(()=>{if($('#sigue')&&!musicaStop)musicaStop=musica()});
+    $('#sigue').onclick=()=>{D.fin=true;saveE();fin()}};
+  const pinta=()=>{if(!el.isConnected)return;const todos=D.ok.every(Boolean);
+    el.innerHTML=`<p class="q">Dibujad en un papel. Después, una foto de cada dibujo.</p><div class="dibs">${cfg.players.map((p,i)=>`<div class="dib" style="--c:${PCOL[i]}">${chip(i,56)}<p class="tema">${esc(pn(i))}: ${esc(tema(i)[1])}</p><div class="mues" id="mu-${i}">${D.ok[i]&&media['dib:'+i]?`<img src="${media['dib:'+i]}" alt="">`:shapeSvg('estrella','#ffffff30','')}</div><label class="btn ${D.ok[i]?'ghost':''}">${D.ok[i]?'Repetir la foto':'Hacer la foto'}<input type="file" accept="image/*" capture="environment" hidden data-dib="${i}"></label><button class="mini" data-oir="${i}">Oír qué hay que dibujar</button></div>`).join('')}</div><p class="msg" id="msg">Con buena luz, sin sombras y que se vea el dibujo entero.</p>${todos?'<button class="btn" id="bailar">¡Que empiece el baile!</button>':'<button class="btn ghost" id="sinfoto">No podemos hacer fotos</button>'}`;
+    el.querySelectorAll('[data-oir]').forEach(b=>b.onclick=()=>narrate(oir(+b.dataset.oir)));
+    el.querySelectorAll('[data-dib]').forEach(x=>x.onchange=async()=>{const i=+x.dataset.dib,f=x.files[0];x.value='';if(!f)return;stopAll();
+      const cv=await openCrop(f,{size:480,cuadrada:true,texto:'Mueve y amplía la foto hasta que solo se vea el papel con el dibujo'});
+      if(!cv){if($('#msg'))$('#msg').textContent='No se ha podido abrir esa foto. Probad otra vez.';return}
+      const marco=document.createElement('canvas');marco.width=marco.height=480;marco.getContext('2d').drawImage(cv,0,0);
+      let rec=null;try{rec=recortable(cv)}catch(e){rec=null}
+      await mput('dib:'+i,await aBlob(rec||marco,'image/png'));D.ok[i]=true;saveE();pinta();tono(880);narrate('dib_ok')});
+    const sf=$('#sinfoto');if(sf)sf.onclick=async()=>{for(let i=0;i<n;i++)if(!D.ok[i]){const s=FIG()[i%6];await mput('dib:'+i,new Blob([shapeSvg(s.k,s.color,'').replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"')],{type:'image/svg+xml'}));D.ok[i]=true}saveE();pinta()};
+    const bb=$('#bailar');if(bb)bb.onclick=baile};
+  pinta();
+  if(!D.ok.some(Boolean))narrate('j_dibujo',TW().flatMap(oir),'dib_foto')}
 
 /* búsqueda de la tarjeta con adivinanza */
 function hunt6(n,to){return el=>{const sh=SH[n],sp=spot(n);
@@ -555,8 +919,8 @@ function hunt6(n,to){return el=>{const sh=SH[n],sp=spot(n);
   const pinta=()=>{$('#premio').innerHTML=`Si la encontráis ahora ganáis ${estrellitas(3-E.nivel)}`;const p=$('#pista');p.hidden=E.nivel===0;p.textContent=extra.slice(0,E.nivel).join(' ');const m=$('#mas');m.hidden=E.nivel>=2;m.textContent=E.nivel===0?'Otra pista':'Decidnos dónde está'};
   pinta();
   $('#mas').onclick=()=>{if(E.nivel>=2)return;E.nivel++;saveE();pinta();narrate(extraSay[E.nivel-1])};
-  const ok=async()=>{E.stars[n]=3-E.nivel;E.rayos=n+1;E.nivel=0;saveE();drawRayos();$('#fiestaTxt').textContent=`¡Rayo ${n+1} de 6!`;$('#fiesta').classList.add('on');tono(1047,.5);stopAll();
-    await Promise.race([playN('rayo'+(n+1)),wait(7000)]);
+  const ok=async()=>{E.stars[n]=3-E.nivel;E.rayos=n+1;E.nivel=0;saveE();drawRayos();$('#fiestaTxt').innerHTML=`¡Rayo ${n+1} de 6!<span class="lm">Letra mágica:<b>${esc(E.letras[n])}</b></span>`;$('#fiesta').classList.add('on');tono(1047,.5);stopAll();
+    await dicho(['rayo'+(n+1),n?null:'letra_magica'],12000);
     setTimeout(()=>{$('#fiesta').classList.remove('on');go(to)},600)};
   const msg=(id,t)=>{$('#msg').textContent=t||NT[id];narrate(id)};
   const otra=c=>`Esa es la tarjeta ${SH[+c.slice(-1)-1].de}. Dejadla donde estaba y buscad la ${sh.de}.`;
@@ -600,52 +964,84 @@ const SC={
     return {bg:'cielo',who:conNombres()?TW():[],seq:[sigue?'sigue':'inicio'],text:sigue?`La misión del equipo está a medias: lleváis ${E.rayos} de 6 rayos. ¿Seguís donde lo dejasteis?`:NT.inicio,
       ui:el=>{el.innerHTML=(sigue?'<button class="btn" id="b1">Seguir la misión</button><button class="btn ghost" id="b2">Empezar de cero</button>':'<button class="btn" id="b2">¡Empezar la misión!</button>')+(MENU?'<a class="btn ghost" id="b3" style="text-decoration:none" href="'+MENU+'">Volver al menú</a>':'');
         if(sigue)$('#b1').onclick=()=>go(E.at);
-        $('#b2').onclick=()=>{E=fresh();go(cfg.listo&&conNombres()?'e1':'quien')}}}},
-  quien:()=>({bg:'casa',who:conNombres()?TW():[],seq:[conNombres()?'listos':'mayor'],text:conNombres()?`Juegan ${nombres()}. ${NT.listos}`:NT.mayor,
+        $('#b2').onclick=()=>{E=fresh();if(cfg.listo&&conNombres()){nuevaMision();go('e1')}else go('quien')}}}},
+  quien:()=>{const otra=conNombres()&&hist().n>0;return {bg:'casa',who:conNombres()?TW():[],seq:conNombres()?[otra?'reesconder':null,'listos']:['mayor'],text:conNombres()?`Juegan ${nombres()}. ${otra?NT.reesconder+' ':''}${NT.listos}`:NT.mayor,
     ui:el=>{el.innerHTML=`<button class="btn ${conNombres()?'ghost':''}" id="b1">Abrir la zona de mayores</button>${conNombres()?'<button class="btn" id="b2">¡Todo listo!</button>':''}`;
-      $('#b1').onclick=abrirMay;if($('#b2'))$('#b2').onclick=()=>{cfg.listo=true;save();go('e1')}}}),
-  e1:()=>({bg:'cielo',extra:caida,who:TW(),seq:['e1'],text:NT.e1,ui:next('Seguir','e2')}),
+      $('#b1').onclick=abrirMay;if($('#b2'))$('#b2').onclick=()=>{cfg.listo=true;save();E=fresh();nuevaMision();go('e1')}}}},
+  e1:()=>({bg:'cielo',extra:caida,who:TW(),seq:['c'+(E.cap+1)],text:NT['c'+(E.cap+1)],ui:next('Seguir','e2')}),
   e2:()=>({bg:'casa',who:TW(),seq:['e2'],text:NT.e2,ui:el=>{el.innerHTML=`<div class="fila">${EQUIPOS.map(([k,c,t],j)=>`<button class="choice" data-j="${j}">${shapeSvg(k,c,'')}<span>${t}</span></button>`).join('')}</div>`;
     el.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{E.ti=+b.dataset.j;E.team=EQUIPOS[E.ti][2];go('e3')})}}),
   e3:()=>({bg:'casa',who:TW(),seq:['t'+(E.ti||0),'reglas'],text:`¡Equipo ${E.team||EQUIPOS[0][2]}! ${NT.reglas}`,ui:next('¡Entendido!','p1')}),
-  ef1:()=>({bg:'cielo',mini:true,quiet:true,seq:['palabra'],text:NT.palabra,ui:el=>palabra(el,()=>go('ef2'))}),
-  ef2:()=>({bg:'cielo',seq:['magica'],text:`La palabra mágica es… ¡${MAGICA}! A la de tres, gritadla todos juntos, y tocad la estrella. Una, dos y… ¡tres!`,ui:el=>{el.innerHTML=`<button class="estrellon" id="b1" aria-label="Decir la palabra mágica">${shapeSvg('estrella','#ffc83d','')}</button>`;$('#b1').onclick=()=>{tono(1047,.6);go('efin')}}}),
+  ef1:()=>({bg:'cielo',mini:true,quiet:true,seq:['ordenad3'],text:NT.ordenad3,ui:el=>palabra(el,()=>go('ef2'))}),
+  ef2:()=>({bg:'cielo',seq:['magica_'+E.word.toLowerCase()],text:NT['magica_'+E.word.toLowerCase()],ui:el=>{el.innerHTML=`<button class="estrellon" id="b1" aria-label="Decir la palabra mágica">${shapeSvg('estrella','#ffc83d','')}</button>`;$('#b1').onclick=()=>{tono(1047,.6);finMision();go('efin')}}}),
   efin:()=>{const tot=E.stars.reduce((a,c)=>a+(c||0),0);
     const med=tot>=16?'oro':tot>=11?'plata':'bronce';
-    return {bg:'final',who:TW(),seq:['fin',med],text:`¡La estrella vuelve a brillar en el cielo! Equipo ${E.team||EQUIPOS[0][2]}, lo habéis conseguido juntos: ${nombres()}. Habéis ganado ${tot} de 18 estrellitas. ${NT[med]}`,
-      ui:el=>{el.innerHTML=`<div class="total" aria-hidden="true">${estrellitas(tot)}</div><button class="btn" id="b1">Jugar otra vez</button>`;$('#b1').onclick=()=>{E=fresh();go('inicio')}}}}
+    return {bg:'final',who:TW(),over:E.dib&&E.dib.ok.some(Boolean)?`<div class="baile">${bailan()}</div>`:'',seq:['fin',med,'otra_mision'],text:`¡La estrella vuelve a brillar en el cielo! Equipo ${E.team||EQUIPOS[0][2]}, lo habéis conseguido juntos: ${nombres()}. Habéis ganado ${tot} de 18 estrellitas. ${NT[med]} ${NT.otra_mision}`,
+      ui:el=>{el.innerHTML=`<div class="total" aria-hidden="true">${estrellitas(tot)}</div><button class="btn" id="b1">Jugar otra misión</button><p class="msg">Antes, un mayor tiene que esconder otra vez las tarjetas.</p>`;$('#b1').onclick=()=>{E=fresh();go('inicio')}}}}
 };
-const ET=[
-  {bg:'bosque',game:candado},
-  {bg:'castillo',game:manos},
-  {bg:'casa',game:letras},
-  {bg:'playa',game:memoria},
-  {bg:'bosque',game:campanas},
-  {bg:'cielo',game:regalos}];
-ET.forEach((e,i)=>{const n=i+1;
-  SC['p'+n]=()=>({bg:e.bg,who:TW(),seq:['p'+n],text:NT['p'+n],ui:next('¡A por la prueba!','j'+n)});
-  SC['j'+n]=()=>({bg:e.bg,mini:true,quiet:true,seq:['j'+n],text:NT['j'+n],ui:el=>e.game(el,()=>go('a'+n))});
+/* los juegos, por familias: en cada partida sale uno de cada familia, el que hace más que no se juega */
+const JUEGOS={
+  candado:{cat:'num',bg:'bosque',fn:candado,j:'j1'},regalos:{cat:'num',bg:'cielo',fn:regalos,j:'j6'},series:{cat:'num',bg:'bosque',fn:series,j:'j_series'},
+  manos:{cat:'coop',bg:'castillo',fn:manos,j:'j2'},lluvia:{cat:'coop',bg:'cielo',fn:lluvia,j:'j_lluvia'},
+  letras:{cat:'letras',bg:'casa',fn:letras,j:'j3'},nombre:{cat:'letras',bg:'casa',fn:nombre,j:'j_nombre'},
+  memoria:{cat:'foto',bg:'playa',fn:memoria,j:'j4'},misterio:{cat:'foto',bg:'castillo',fn:misterio,j:'j_misterio'},puzle:{cat:'foto',bg:'casa',fn:puzle,j:'j_puzle'},
+  campanas:{cat:'ojo',bg:'bosque',fn:campanas,j:'j5'},intruso:{cat:'ojo',bg:'playa',fn:intruso,j:'j_intruso'},atrapa:{cat:'ojo',bg:'castillo',fn:atrapa,j:'j_atrapa'},
+  dibujo:{cat:'arte',bg:'casa',fn:dibujo,j:'j_dibujo'}};
+const PLAN0=['candado','manos','letras','memoria','campanas','regalos'];
+function planJuegos(){const f=(Q.get('plan')||'').split(',').filter(k=>JUEGOS[k]);if(f.length===6)return f;
+  const H=hist(),edad=k=>H.g[k]||0,orden=a=>shuffle(a).sort((x,y)=>edad(x)-edad(y)),cats={};
+  for(const k in JUEGOS)if(k!=='dibujo'||cfg.dibujo)(cats[JUEGOS[k].cat]=cats[JUEGOS[k].cat]||[]).push(k);
+  const plan=Object.values(cats).map(a=>orden(a)[0]);
+  if(plan.length<6)plan.push(orden(Object.keys(JUEGOS).filter(k=>!plan.includes(k)&&['num','foto','ojo'].includes(JUEGOS[k].cat)))[0]);
+  let p=plan;for(let t=0;t<40;t++){p=shuffle(plan);if(p[0]!=='dibujo'&&p.every((k,i)=>!i||JUEGOS[k].cat!==JUEGOS[p[i-1]].cat))break}
+  return p}
+function nuevaMision(){const H=hist(),todas=PALABRAS.map(p=>p[0]),qw=(Q.get('palabra')||'').toUpperCase();E.n=H.n+1;E.cap=(E.n-1)%CAPS.length;E.plan=planJuegos();
+  const libres=todas.filter(w=>!H.w.slice(-(todas.length-1)).includes(w));E.word=todas.includes(qw)?qw:H.n?pick(libres.length?libres:todas):'EQUIPO';
+  if(E.word==='EQUIPO'&&!H.n)E.letras=[...'PEOUQI'];else{let L;do{L=shuffle([...E.word])}while(L.join('')===E.word);E.letras=L}   /* la primera vez coinciden con las letras impresas en las tarjetas antiguas */
+  H.n=E.n;E.plan.forEach(k=>{H.g[k]=E.n});H.w=[...H.w,E.word].slice(-20);saveH(H)}
+function finMision(){const H=hist();H.sp=cfg.spots.map(s=>s.k);saveH(H);cfg.listo=false;save()}
+function asegura(){if(!Array.isArray(E.plan)||E.plan.length!==6||E.plan.some(k=>!JUEGOS[k]))E.plan=PLAN0.slice();
+  if(!E.word||!Array.isArray(E.letras)||E.letras.length!==E.word.length){E.word='EQUIPO';E.letras=[...'PEOUQI']}
+  if(!(E.cap>=0&&E.cap<CAPS.length))E.cap=0}
+for(let n=1;n<=6;n++){const i=n-1,G=()=>JUEGOS[E.plan[i]];
+  SC['p'+n]=()=>({bg:G().bg,who:TW(),seq:['ord'+n,'p_'+E.plan[i]],text:NT['ord'+n]+' '+NT['p_'+E.plan[i]],ui:next('¡A por la prueba!','j'+n)});
+  SC['j'+n]=()=>({bg:G().bg,mini:true,quiet:true,seq:[G().j],text:NT[G().j],ui:el=>G().fn(el,()=>go('a'+n))});
   SC['a'+n]=()=>{const c=cfg.spots[i]||{},pre=c.k&&c.k!=='otro'&&spotDef(c.k),sp=spot(i);
-    return {bg:e.bg,mini:true,seq:['nota',pre?'a_'+c.k:(c.adiv?{t:sp.adiv}:'sin_adiv'),i?null:'buscad'],text:`${NT.nota} «${sp.adiv}»`+(i?'':' '+NT.buscad),ui:hunt6(i,n<6?'p'+(n+1):'ef1')}}});
+    return {bg:G().bg,mini:true,seq:['nota',pre?'a_'+c.k:(c.adiv?{t:sp.adiv}:'sin_adiv'),i?null:'buscad'],text:`${NT.nota} «${sp.adiv}»`+(i?'':' '+NT.buscad),ui:hunt6(i,n<6?'p'+(n+1):'ef1')}}}
 
-function render(talk){const s=SC[cur](),sc=$('#scene');sc.classList.toggle('mini',!!s.mini);
+function render(talk){asegura();const s=SC[cur](),sc=$('#scene');sc.classList.toggle('mini',!!s.mini);
   const size=Math.max(64,Math.min(104,Math.floor((sc.clientWidth||600)/7)));
-  sc.innerHTML=bg(s.bg,s.extra||'')+`<div class="who">${s.mini?'':(s.who||[]).map(i=>chip(i,size)).join('')}</div>`;
+  sc.innerHTML=bg(s.bg,s.extra||'')+(s.over||'')+`<div class="who">${s.mini?'':(s.who||[]).map(i=>chip(i,size)).join('')}</div>`;
   $('#texto').textContent=s.text;const el=$('#acciones');el.innerHTML='';s.ui(el);drawRayos();
   if(talk&&!s.quiet)narrate(s.seq||{t:s.text});
   window.scrollTo({top:0,behavior:'smooth'})}
-function drawRayos(){$('#rayos').innerHTML=SH.map((s,i)=>shapeSvg('estrella',i<E.rayos?'#ffc83d':'#ffffff30','')).join('')}
+function drawRayos(){$('#rayos').innerHTML=SH.map((s,i)=>`<span class="ry">${shapeSvg('estrella',i<E.rayos?'#ffc83d':'#ffffff30','')}${i<E.rayos&&E.letras?`<b>${esc(E.letras[i])}</b>`:''}</span>`).join('')}
 $('#irInicio').onclick=()=>{stopScan();stopAll();cur='inicio';saveE();render(true)};
 
 /* ---------- zona mayores ---------- */
-function drawMay(){
-  $('#jugBox').innerHTML=cfg.players.map((p,i)=>`<div class="pcard">${chip(i,56,'jf')}<div class="campos"><label class="lab" for="pj-n-${i}">Nombre</label><input type="text" id="pj-n-${i}" data-n="${i}" value="${esc(p.name)}" maxlength="20" placeholder="Nombre" autocomplete="off"><label class="lab" for="pj-l-${i}">Edad</label><select id="pj-l-${i}" data-l="${i}">${[1,2,3].map(l=>`<option value="${l}" ${p.lvl===l?'selected':''}>${LV[l]}</option>`).join('')}</select></div>${cfg.players.length>2?`<button class="mini" data-del="${i}">Quitar jugador</button>`:''}</div>`).join('')+(cfg.players.length<4?'<button class="mini" id="addJ">Añadir jugador</button>':'');
-  $('#tarBox').innerHTML=SH.map((s,i)=>{const c=cfg.spots[i],otro=c.k==='otro';return `<div class="trow">${shapeSvg(s.k,s.color,'')}<div class="campos"><label class="lab" for="sp-${i}">Tarjeta ${s.de} (letra ${s.letra})</label><select id="sp-${i}" data-sp="${i}">${SPOTS.map(o=>`<option value="${o.k}" ${o.k===c.k?'selected':''}>${esc(cap(o.lugar))}</option>`).join('')}<option value="otro" ${otro?'selected':''}>Otro sitio…</option></select>${otro?`<label class="lab" for="sl-${i}">Dónde está</label><input type="text" id="sl-${i}" data-sl="${i}" value="${esc(c.lugar)}" placeholder="Ej.: dentro del cesto de la ropa" maxlength="80" autocomplete="off"><label class="lab" for="sa-${i}">Tu adivinanza (opcional)</label><input type="text" id="sa-${i}" data-sa="${i}" value="${esc(c.adiv)}" placeholder="Ej.: Aquí duerme la ropa sucia" maxlength="200" autocomplete="off">`:`<p class="adiv">Oirán: «${esc(spot(i).adiv)}»</p>`}</div></div>`}).join('');
+const avisoMay=t=>{const e=$('#infoMay');if(e)e.textContent=t};
+async function ponFoto(k,file){const cv=await openCrop(file);if(!cv)return;await mput(k,await aBlob(cv,'image/jpeg',.85));drawMay()}
+function azar(){const H=hist(),antes=new Set([...H.sp,...cfg.spots.map(s=>s.k)]);let pool=SPOTS.filter(s=>!antes.has(s.k));if(pool.length<6)pool=SPOTS.filter(s=>!cfg.spots.some(c=>c.k===s.k));
+  cfg.spots=shuffle(pool).slice(0,6).map(s=>({k:s.k,lugar:'',adiv:''}));save();drawMay()}
+function drawMay(){const H=hist(),C=caras(),delCuento=C.filter(c=>c.de==='cuento').map(c=>c.name);
+  avisoMay(H.n?`En esta tablet se han jugado ${H.n} ${H.n===1?'misión':'misiones'}. En cada una cambian las pruebas, el capítulo del cuento y la palabra final.`:'En cada misión cambian las pruebas, el capítulo del cuento y la palabra final.');
+  $('#jugBox').innerHTML=cfg.players.map((p,i)=>`<div class="pcard"><label class="fotobtn">${chip(i,64,'jf')}<small>Foto</small><input type="file" accept="image/*" hidden data-foto="${i}"></label><div class="campos"><label class="lab" for="pj-n-${i}">Nombre</label><input type="text" id="pj-n-${i}" data-n="${i}" value="${esc(p.name)}" maxlength="20" placeholder="Nombre" autocomplete="off"><label class="lab" for="pj-l-${i}">Edad</label><select id="pj-l-${i}" data-l="${i}">${[1,2,3].map(l=>`<option value="${l}" ${p.lvl===l?'selected':''}>${LV[l]}</option>`).join('')}</select></div><div class="fila2">${media['foto:'+p.id]?`<button class="mini" data-nofoto="${i}">Quitar foto</button>`:''}${cfg.players.length>2?`<button class="mini" data-del="${i}">Quitar jugador</button>`:''}</div></div>`).join('')+(cfg.players.length<4?'<button class="mini" id="addJ">Añadir jugador</button>':'');
+  $('#carInfo').textContent='Abuelos, padres, tíos… Sus caras salen en el memory y en la foto misteriosa junto a las de los jugadores.'+(delCuento.length?` Ya se usan las fotos del cuento principal: ${delCuento.join(', ')}.`:'');
+  $('#carBox').innerHTML=cfg.extras.map((x,j)=>`<div class="pcard"><label class="fotobtn"><span class="face sm" style="width:64px;height:64px;background:#c9a3ff;font-size:32px">${media['foto:x'+x.id]?`<img src="${media['foto:x'+x.id]}" alt="">`:'+'}</span><small>Foto</small><input type="file" accept="image/*" hidden data-xfoto="${j}"></label><div class="campos"><label class="lab" for="xn-${j}">Nombre</label><input type="text" id="xn-${j}" data-xn="${j}" value="${esc(x.name)}" maxlength="20" placeholder="Ej.: Àvia Teresa" autocomplete="off"></div><div class="fila2"><button class="mini" data-xdel="${j}">Quitar</button></div></div>`).join('')+(cfg.extras.length<8?'<button class="mini" id="addX">Añadir una cara</button>':'');
+  $('#chkDib').checked=!!cfg.dibujo;$('#chkDib').onchange=e=>{cfg.dibujo=e.target.checked;save()};
+  $('#avisoSp').hidden=!(H.sp.length&&cfg.spots.every((s,i)=>s.k===H.sp[i]));$('#azar').onclick=azar;
+  $('#tarBox').innerHTML=SH.map((s,i)=>{const c=cfg.spots[i],otro=c.k==='otro';return `<div class="trow">${shapeSvg(s.k,s.color,'')}<div class="campos"><label class="lab" for="sp-${i}">Tarjeta ${s.de}</label><select id="sp-${i}" data-sp="${i}">${SPOTS.map(o=>`<option value="${o.k}" ${o.k===c.k?'selected':''}>${esc(cap(o.lugar))}</option>`).join('')}<option value="otro" ${otro?'selected':''}>Otro sitio…</option></select>${otro?`<label class="lab" for="sl-${i}">Dónde está</label><input type="text" id="sl-${i}" data-sl="${i}" value="${esc(c.lugar)}" placeholder="Ej.: dentro del cesto de la ropa" maxlength="80" autocomplete="off"><label class="lab" for="sa-${i}">Tu adivinanza (opcional)</label><input type="text" id="sa-${i}" data-sa="${i}" value="${esc(c.adiv)}" placeholder="Ej.: Aquí duerme la ropa sucia" maxlength="200" autocomplete="off">`:`<p class="adiv">Oirán: «${esc(spot(i).adiv)}»</p>`}</div></div>`}).join('');
   const P=$('#mayores');
-  P.querySelectorAll('[data-n]').forEach(x=>x.oninput=()=>{const i=+x.dataset.n;cfg.players[i].name=x.value.trim().slice(0,20);save();const f=x.closest('.pcard').querySelector('.jf');if(f)f.textContent=pn(i).charAt(0).toUpperCase()});
+  P.querySelectorAll('[data-n]').forEach(x=>x.oninput=()=>{const i=+x.dataset.n;cfg.players[i].name=x.value.trim().slice(0,20);save();const f=x.closest('.pcard').querySelector('.jf');if(f)f.outerHTML=chip(i,64,'jf')});   /* la inicial, o la foto del cuento si el nombre coincide */
   P.querySelectorAll('[data-l]').forEach(x=>x.onchange=()=>{cfg.players[+x.dataset.l].lvl=+x.value;save()});
-  P.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{cfg.players.splice(+x.dataset.del,1);save();drawMay()});
-  const add=$('#addJ');if(add)add.onclick=()=>{cfg.players.push({name:'',lvl:2});save();drawMay()};
+  P.querySelectorAll('[data-foto]').forEach(x=>x.onchange=()=>{const f=x.files[0];x.value='';if(f)ponFoto('foto:'+cfg.players[+x.dataset.foto].id,f)});
+  P.querySelectorAll('[data-nofoto]').forEach(x=>x.onclick=async()=>{await mdel('foto:'+cfg.players[+x.dataset.nofoto].id);drawMay()});
+  P.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{const [q]=cfg.players.splice(+x.dataset.del,1);mdel('foto:'+q.id);save();drawMay()});
+  const add=$('#addJ');if(add)add.onclick=()=>{cfg.players.push({id:uid(),name:'',lvl:2});save();drawMay()};
+  P.querySelectorAll('[data-xn]').forEach(x=>x.oninput=()=>{cfg.extras[+x.dataset.xn].name=x.value.trim().slice(0,20);save()});
+  P.querySelectorAll('[data-xfoto]').forEach(x=>x.onchange=()=>{const f=x.files[0];x.value='';if(f)ponFoto('foto:x'+cfg.extras[+x.dataset.xfoto].id,f)});
+  P.querySelectorAll('[data-xdel]').forEach(x=>x.onclick=()=>{const [q]=cfg.extras.splice(+x.dataset.xdel,1);mdel('foto:x'+q.id);save();drawMay()});
+  const ax=$('#addX');if(ax)ax.onclick=()=>{cfg.extras.push({id:uid(),name:''});save();drawMay()};
   P.querySelectorAll('[data-sp]').forEach(x=>x.onchange=()=>{const i=+x.dataset.sp;cfg.spots[i]={k:x.value,lugar:cfg.spots[i].lugar||'',adiv:cfg.spots[i].adiv||''};save();drawMay()});
   P.querySelectorAll('[data-sl]').forEach(x=>x.oninput=()=>{cfg.spots[+x.dataset.sl].lugar=x.value.trim();save()});
   P.querySelectorAll('[data-sa]').forEach(x=>x.oninput=()=>{cfg.spots[+x.dataset.sa].adiv=x.value.trim();save()})}
@@ -660,7 +1056,7 @@ window.claude?.hot?.snapshot?.(()=>({cur,E}));
 const boot=d=>{if(d&&d.cur&&SC[d.cur]){cur=d.cur;if(d.E)E=Object.assign(fresh(),d.E)}
   else if(guardada&&E.on&&SC[guardada.cur]&&Date.now()-guardada.t<30*60000)cur=guardada.cur;
   render(false)};
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+Promise.race([Promise.all([mload(DBE,''),mload(DBM,'main:')]),wait(1500)]).then(()=>{window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{})});
 }
 </script>
 <script>
