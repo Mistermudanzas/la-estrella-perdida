@@ -444,8 +444,8 @@ const next=(label,to)=>el=>{el.innerHTML=`<button class="btn">${esc(label)}</but
 const choosePeople=(list,key,to)=>el=>{const L=list.length?list:cfg.chars;el.innerHTML=L.map(c=>`<button class="choice" data-id="${esc(c.id)}">${face(c.id,120)}<span>${esc(c.name)}</span></button>`).join('');
   el.querySelectorAll('.choice').forEach(b=>b.onclick=async()=>{st[key]=b.dataset.id;stopAll();sfx.magic();const my=tok;const c=byId(st[key]);b.querySelector('.face').classList.add('talk');await playC(c,'voy');if(my===tok)go(to)})};
 const SC={
- inicio:()=>({bg:'cielo',who:['n'],seq:[{n:'menu'}],ui:el=>{el.innerHTML=`<button class="choice" id="mCuento">${pic('final')}<span>El cuento de la estrella</span></button><button class="choice" id="mJuegos">${pic('juegos')}<span>Juegos</span></button>`;
-   $('#mCuento').onclick=()=>{sfx.magic();st={trozos:0,comp:null,lugar:'bosque',ayuda:null};go('intro1')};$('#mJuegos').onclick=()=>{sfx.magic();openHub()}}}),
+ inicio:()=>({bg:'cielo',who:['n'],seq:[{n:'menu'}],ui:el=>{el.innerHTML=`<button class="choice" id="mCuento">${pic('final')}<span>El cuento de la estrella</span></button><button class="choice" id="mJuegos">${pic('juegos')}<span>Juegos</span></button><button class="choice" id="mEquipo">${pic('castillo')}<span>Misión en equipo</span></button>`;
+   $('#mCuento').onclick=()=>{sfx.magic();st={trozos:0,comp:null,lugar:'bosque',ayuda:null};go('intro1')};$('#mJuegos').onclick=()=>{sfx.magic();openHub()};$('#mEquipo').onclick=()=>{sfx.magic();stopAll();location.href='equipo.html'}}}),
  intro1:()=>({bg:'cielo',who:[],seq:[{n:'intro1'}],ui:next('Seguir','intro2')}),
  intro2:()=>({bg:'cielo',extra:`<g class="fall" style="transform-origin:640px 60px"><polygon fill="#ffc83d" points="640,30 650,52 674,52 655,66 662,90 640,76 618,90 625,66 606,52 630,52"/></g>`,who:[],seq:[{n:'intro2'}],ui:next('Seguir','guia')}),
  guia:()=>{const g=role('guia');return {bg:'casa',who:[g.id],seq:[{n:'guia_llega'},{c:g,k:'guia'}],ui:next('¡Sí, vamos!','elegir')}},
@@ -866,6 +866,7 @@ mloadAll().then(()=>render(false));
 }
 
 /* ---------- app instalable + pantalla encendida ---------- */
+const $=s=>document.querySelector(s);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#instalar').hidden=false});
 $('#instalar').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#instalar').hidden=true};

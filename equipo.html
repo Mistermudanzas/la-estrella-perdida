@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La estrella perdida en equipo</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#131c45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{/* Cuento nocturno: escena ilustrada arriba, texto leído en voz alta y una zona de juego con botones muy grandes debajo */
+  color-scheme:dark;--sky:#131c45;--sky2:#22307a;--card:#1d2864;--deep:#0e1538;--gold:#ffc83d;--goldd:#c48f00;--pink:#ff5c8a;--aqua:#5ad1ff;--green:#7fe0a8;--ink:#fff8ea;--mute:#c9cdf0;--disp:"Baloo 2",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:18px/1.45 var(--disp);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:#2a1d00;border:0;border-radius:999px;padding:12px 34px;min-height:64px;font-size:26px;font-weight:800;box-shadow:0 6px 0 var(--goldd);cursor:pointer;transition:transform .1s;text-align:center;line-height:1.1}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--goldd)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--aqua);outline-offset:3px}
+.ghost{background:transparent;color:var(--ink);box-shadow:none;border:3px solid #ffffff55;font-size:20px;min-height:52px;padding:8px 22px}
+.ghost:active{box-shadow:none}
+[hidden]{display:none!important}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.mal{animation:shake .4s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:1100px;margin:0 auto;flex-wrap:wrap}
+header h1{font-size:28px;margin:0;line-height:1.05;flex:1 1 220px;color:var(--gold);text-wrap:balance}
+header h1 small{display:block;font-size:16px;font-weight:700;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.rayos{display:flex;gap:3px}
+.rayos svg{width:28px;height:28px}
+.icon{background:#ffffff18;border:0;color:var(--ink);border-radius:999px;min-height:48px;min-width:48px;padding:0 16px;cursor:pointer;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.icon svg{width:24px;height:24px}
+</style>
+<header>
+  <h1>La estrella perdida <small>Misión en equipo</small></h1>
+  <div class="rayos" id="rayos" aria-label="Rayos encontrados"></div>
+  <button class="icon" id="sonido" aria-label="Sonido"></button>
+  <button class="icon" id="irInicio">Inicio</button>
+  <button class="icon" id="abrirMay">Zona mayores</button>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
+#scene{position:relative;height:clamp(230px,46vh,500px);border-radius:30px;overflow:hidden;background:var(--sky2)}
+#scene.mini{height:clamp(96px,16vh,150px)}
+#scene>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.who{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:0 10px}
+.face{border-radius:50%;display:inline-grid;place-items:center;font-weight:800;color:#2a1d00;border:4px solid #fff;box-shadow:0 6px 18px #0007;flex:none;line-height:1;vertical-align:middle}
+.face.sm{border-width:2px;box-shadow:none}
+.who .face{animation:bob 2.4s ease-in-out infinite}
+.who .face:nth-child(2){animation-delay:.4s}.who .face:nth-child(3){animation-delay:.8s}.who .face:nth-child(4){animation-delay:1.2s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.textrow{display:flex;gap:12px;align-items:flex-start}
+#texto{flex:1;font-size:clamp(21px,2.6vw,27px);line-height:1.35;margin:16px 4px 6px;max-width:62ch}
+#repetir{margin-top:18px}
+#acciones{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:12px}
+.fila{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.choice{background:var(--card);border:4px solid #ffffff30;border-radius:28px;padding:14px 18px 10px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:22px;font-weight:800;min-width:170px;max-width:230px;line-height:1.15;text-align:center}
+.choice:active{transform:scale(.97)}
+.choice svg{width:90px;height:90px}
+.q{font-size:clamp(24px,3.2vw,32px);font-weight:800;text-align:center;margin:0;line-height:1.2;text-wrap:balance}
+.msg{font-size:22px;min-height:1.4em;margin:0;text-align:center}
+.shape{width:120px;height:120px;filter:drop-shadow(0 0 16px #fff6)}
+.turno{display:flex;flex-direction:column;align-items:center;gap:14px}
+</style>
+<main>
+  <div id="scene" aria-hidden="true"></div>
+  <div class="textrow">
+    <p id="texto"></p>
+    <button class="icon" id="repetir" aria-label="Escuchar otra vez"></button>
+  </div>
+  <div id="acciones"></div>
+</main>
+
+<style>
+/* pruebas */
+.duo{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:16px}
+.slots{display:flex;gap:12px;justify-content:center}
+.slot{width:72px;height:84px;border-radius:18px;background:var(--deep);border:4px solid var(--c);display:grid;place-items:center;font-size:46px;font-weight:800;color:var(--c);line-height:1}
+.reto{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;max-width:520px;font-size:clamp(44px,7vw,64px);font-weight:800;color:var(--gold);line-height:1.1;text-align:center}
+.reto svg{width:58px;height:58px}
+.keypad{display:grid;grid-template-columns:repeat(3,84px);gap:12px}
+.keypad button,.letras button{height:84px;border-radius:22px;border:4px solid #ffffff30;background:var(--card);color:var(--ink);font-size:40px;font-weight:800;cursor:pointer;line-height:1}
+.letras{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.letras button{width:84px}
+.letras button.usada{visibility:hidden}
+.letras button.pista{border-color:var(--gold);box-shadow:0 0 0 6px var(--gold)}
+.huecos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.huecos span{width:62px;height:72px;border-radius:14px;background:var(--deep);border-bottom:6px solid var(--c,var(--gold));display:grid;place-items:center;font-size:42px;font-weight:800;color:var(--gold);line-height:1}
+.huecos svg{width:38px;height:38px}
+.dibujo{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
+.dibujo .shape{width:104px;height:104px}
+.palabra{font-size:clamp(40px,7vw,60px);font-weight:800;letter-spacing:.14em;color:var(--gold);line-height:1.1}
+.manos{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+.mano{width:150px;height:150px;border-radius:50%;border:6px solid var(--c);background:var(--deep);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;line-height:1.1}
+.mano svg{width:66px;height:66px;filter:none;pointer-events:none}
+.mano span{pointer-events:none}
+.mano.on{background:var(--c);color:#2a1d00;transform:scale(1.06)}
+.mano.on svg{filter:brightness(0) opacity(.75)}
+.barra{width:min(100%,520px);height:26px;border-radius:999px;background:var(--deep);overflow:hidden;border:3px solid #ffffff30}
+.barra i{display:block;height:100%;width:0;background:var(--gold);border-radius:999px}
+.mem{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;width:min(100%,760px)}
+.mem.p4{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,520px)}
+@media(max-width:640px){.mem{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.carta{aspect-ratio:1;border-radius:20px;border:4px solid #ffffff30;background:var(--card);padding:0;cursor:pointer;display:grid;place-items:center}
+.carta svg{width:66%;height:66%;filter:none}
+.carta .dorso{opacity:.35}
+.carta .cara{display:none}
+.carta.up{background:var(--deep);border-color:var(--gold)}
+.carta.up .cara{display:block}.carta.up .dorso{display:none}
+.carta.ok{border-color:var(--green);opacity:.6}
+.turnomem{display:flex;align-items:center;gap:10px;justify-content:center}
+.camp{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.camp button{width:120px;height:120px;border-radius:28px;border:4px solid #ffffff30;background:var(--card);cursor:pointer;padding:14px;transition:transform .12s}
+.camp svg{width:100%;height:100%;filter:none;opacity:.6}
+.camp button.on{background:#ffffff;transform:scale(1.1) rotate(-8deg)}
+.camp button.on svg{opacity:1}
+.regalos{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.regalos button{position:relative;width:116px;height:116px;border:0;background:none;padding:0;cursor:pointer}
+.regalos svg{width:100%;height:100%;filter:none}
+.regalos b{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-width:56px;padding:3px 8px;border-radius:14px;background:#fff8ea;text-align:center;font-size:32px;font-weight:800;color:#2a1d00;line-height:1.1;font-variant-numeric:tabular-nums}
+.regalos button.hecho{opacity:.3}
+/* búsqueda */
+.hunt{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+
+.hunt>.shape{width:92px;height:92px}
+.hunt .lugar{font-size:28px;font-weight:800;color:var(--gold);margin:0;line-height:1.15}
+.premio{margin:0;font-size:19px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.premio svg,.total svg{width:26px;height:26px}
+.pista{margin:0;font-size:22px;background:var(--card);border-radius:18px;padding:10px 18px;max-width:56ch}
+.shapes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.shapes button{background:var(--card);border:4px solid #ffffff30;border-radius:24px;width:104px;height:104px;padding:12px;cursor:pointer}
+.shapes svg{width:100%;height:100%;filter:none}
+.total{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:270px}
+.estrellon{background:none;border:0;padding:0;cursor:pointer;width:min(52vw,230px);animation:late 1.2s ease-in-out infinite}
+.estrellon svg{width:100%;height:auto;filter:drop-shadow(0 0 26px #ffc83d)}
+@keyframes late{50%{transform:scale(1.08)}}
+#scan{position:fixed;inset:0;z-index:45;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+#scan.on{display:flex}
+#scan .vid{position:relative;width:min(92vw,70vh);aspect-ratio:1;border-radius:24px;overflow:hidden;background:#111}
+#scan video{width:100%;height:100%;object-fit:cover}
+#scan .marco{position:absolute;inset:12%;border:6px solid var(--gold);border-radius:20px;box-shadow:0 0 0 2000px #0006}
+#scan p{color:#fff;font-size:24px;font-weight:800;margin:0;text-align:center;max-width:30ch}
+#fiesta{position:fixed;inset:0;display:none;place-items:center;background:#0b1030dd;z-index:40;text-align:center}
+#fiesta.on{display:grid}
+#fiesta svg{width:min(60vw,300px);animation:spin 1.6s ease-out}
+#fiesta p{font-size:44px;font-weight:800;color:var(--gold);margin:0}
+@keyframes spin{from{transform:scale(.2) rotate(-200deg);opacity:0}}
+.fall{animation:fall 2.2s ease-in forwards}
+@keyframes fall{0%{transform:translate(0,0)}80%{transform:translate(-260px,250px)}100%{transform:translate(-260px,250px) scale(1.6);opacity:0}}
+</style>
+<div id="scan" role="dialog" aria-label="Escanear tarjeta">
+  <p id="scanTxt">Enfoca la tarjeta</p>
+  <div class="vid"><video id="video" playsinline muted></video><div class="marco"></div></div>
+  <button class="btn ghost" id="scanCancel" style="color:#fff">Cerrar cámara</button>
+</div>
+<div id="fiesta"><div><svg viewBox="0 0 100 100"><polygon fill="#ffc83d" points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38"/></svg><p id="fiestaTxt"></p></div></div>
+
+<style>
+#mayores{position:fixed;inset:0;background:var(--sky);overflow:auto;z-index:50;display:none;padding:18px}
+#mayores.on{display:block}
+#mayores .wrap{max-width:900px;margin:0 auto}
+#mayores h2{font-size:32px;margin:0;color:var(--gold);line-height:1.1}
+#mayores h3{font-size:24px;margin:26px 0 6px}
+#mayores p.help{color:var(--mute);margin:0 0 12px;font-size:16px;max-width:70ch}
+#mayores ol{margin:0;padding-left:22px;max-width:70ch}
+#mayores li{margin:6px 0}
+.cab{position:sticky;top:0;background:var(--sky);padding:8px 0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;align-items:start}
+.pcard,.trow{background:var(--card);border-radius:22px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.trow{margin-bottom:12px}
+.trow>svg{width:64px;height:64px;filter:none}
+.campos{display:flex;flex-direction:column;gap:6px}
+.lab{font-size:14px;color:var(--mute);font-weight:700}
+#mayores input[type=text],#mayores select{width:100%;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #ffffff30;background:var(--deep);color:var(--ink);min-height:46px}
+.adiv{margin:2px 0 0;font-size:15px;color:var(--mute)}
+.mini{background:#ffffff1c;color:var(--ink);border:0;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-size:15px;font-weight:700}
+.pcard .mini{grid-column:1/-1;justify-self:start}
+</style>
+<section id="mayores" aria-label="Zona mayores">
+  <div class="wrap">
+    <div class="cab"><h2>Zona mayores</h2><button class="btn" id="cerrarMay" style="font-size:20px;min-height:52px">Volver al juego</button></div>
+    <p class="help">Todo se guarda solo en esta tablet.</p>
+    <h3>Cómo se prepara</h3>
+    <ol>
+      <li>Imprime y recorta las seis tarjetas del PDF.</li>
+      <li>Escribe aquí quién juega y qué edad tiene cada uno: las preguntas se adaptan a cada jugador.</li>
+      <li>Esconde cada tarjeta en el sitio que elijas más abajo. Los niños oirán una adivinanza, no el sitio.</li>
+      <li>Cuando encuentren una tarjeta, la enseñan a la cámara desde el juego. Que las guarden todas: al final necesitan sus letras.</li>
+    </ol>
+    <h3>Quién juega</h3>
+    <p class="help">De dos a cuatro jugadores. Juegan por turnos en este orden.</p>
+    <div class="grid" id="jugBox"></div>
+    <h3>Dónde escondes las tarjetas</h3>
+    <p class="help">Elige sitios que existan en la casa donde vais a jugar. Si pides otra pista, el juego da una más fácil y, a la tercera, dice el sitio.</p>
+    <div id="tarBox"></div>
+  </div>
+</section>
+
+<script src="jsQR.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- las seis tarjetas ---------- */
+const SH=[{k:'luna',name:'la luna',color:'#ffc83d',letra:'B'},{k:'corazon',name:'el corazón',color:'#ff5c8a',letra:'R'},{k:'estrella',name:'la estrella',color:'#5ad1ff',letra:'I'},
+  {k:'arbol',name:'el árbol',color:'#4cd48a',letra:'L'},{k:'sol',name:'el sol',color:'#ffb36b',letra:'L'},{k:'regalo',name:'el regalo',color:'#c9a3ff',letra:'A'}];
+const SHP={
+  luna:c=>`<path fill="${c}" d="M66 8A44 44 0 1 0 92 74 36 36 0 1 1 66 8Z"/>`,
+  corazon:c=>`<path fill="${c}" d="M50 90C15 64 4 46 4 32 4 14 18 6 30 6c10 0 17 6 20 14 3-8 10-14 20-14 12 0 26 8 26 26 0 14-11 32-46 58Z"/>`,
+  estrella:c=>`<polygon fill="${c}" points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38"/>`,
+  sol:c=>`<circle cx="50" cy="50" r="22" fill="${c}"/><path d="M50 6v12M50 82v12M6 50h12M82 50h12M19 19l8 8M73 73l8 8M81 19l-8 8M27 73l-8 8" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none"/>`,
+  arbol:c=>`<polygon fill="${c}" points="50,4 80,44 64,44 90,78 10,78 36,44 20,44"/><rect x="42" y="78" width="16" height="16" fill="#8a5a2b"/>`,
+  regalo:c=>`<rect x="12" y="42" width="76" height="52" rx="6" fill="${c}"/><rect x="6" y="28" width="88" height="20" rx="6" fill="${c}"/><path d="M50 28v66" stroke="#fff8ea" stroke-width="10"/><path d="M50 28C34 6 16 14 28 26ZM50 28C66 6 84 14 72 26Z" fill="#fff8ea"/>`,
+  campana:c=>`<path fill="${c}" d="M50 10c-18 0-28 14-28 34 0 16-6 24-12 30h80c-6-6-12-14-12-30 0-20-10-34-28-34Z"/><circle cx="50" cy="84" r="9" fill="${c}"/>`};
+SH.forEach(s=>{s.de=s.name.startsWith('el ')?'del '+s.name.slice(3):'de '+s.name});
+const shapeSvg=(k,c,cls='shape')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${SHP[k](c)}</svg>`;
+const NOMBRE={luna:'luna',corazon:'corazón',estrella:'estrella',sol:'sol',arbol:'árbol',regalo:'regalo',campana:'campana'};
+const estrellitas=k=>Array.from({length:k},()=>shapeSvg('estrella','#ffc83d','')).join('');
+
+/* ---------- escondites con adivinanza ---------- */
+const SPOTS=[
+  {k:'nevera',lugar:'dentro de la nevera',adiv:'Tengo frío todo el año y guardo la leche y el queso. Cuando abres mi puerta, se enciende una luz.',pista:'Está en la cocina y por dentro hace mucho frío.'},
+  {k:'sofa',lugar:'en el sofá, entre los cojines',adiv:'Tengo brazos pero no tengo manos, y cojines blanditos. Toda la familia se sienta encima de mí.',pista:'Está delante de la tele. Mirad entre los cojines.'},
+  {k:'zapatos',lugar:'dentro de un zapato',adiv:'Vamos siempre de dos en dos y os llevamos a la calle. Uno de nosotros esconde algo dentro.',pista:'Se ponen en los pies. Buscad donde se guardan en esta casa.'},
+  {k:'libros',lugar:'en la estantería, entre los libros',adiv:'Tenemos hojas pero no somos árboles. Contamos historias sin tener boca.',pista:'Se leen. Buscad donde están todos juntos.'},
+  {k:'mesa',lugar:'debajo de la mesa del comedor',adiv:'Tengo cuatro patas y no sé andar. Encima de mí se come. Vosotros mirad debajo.',pista:'Es la mesa más grande de la casa.'},
+  {k:'arbol',lugar:'debajo del árbol de Navidad',adiv:'Soy verde, llevo luces y bolas de colores, y solo vengo a casa en diciembre.',pista:'A mis pies se dejan los regalos.'},
+  {k:'almohada',lugar:'debajo de una almohada',adiv:'De día descanso sobre la cama y de noche sujeto vuestros sueños. Levantadme con cuidado.',pista:'En ella apoyáis la cabeza para dormir.'},
+  {k:'cama',lugar:'debajo de una cama',adiv:'Tengo cuatro patas y un colchón. De noche duermen encima de mí, pero el secreto está debajo.',pista:'Está en un dormitorio. Hay que agacharse para mirar.'},
+  {k:'banera',lugar:'en la bañera',adiv:'Aquí os mojáis de la cabeza a los pies y salís oliendo a jabón.',pista:'Está en el cuarto de baño y se llena de agua.'},
+  {k:'espejo',lugar:'en el espejo del baño',adiv:'Si me miráis, os veo. Si sonreís, sonrío. Hago todo lo que hacéis vosotros.',pista:'Os miráis en mí cuando os peináis.'},
+  {k:'lavadora',lugar:'encima de la lavadora',adiv:'Doy vueltas y más vueltas, y la ropa sucia sale limpia de mi barriga.',pista:'Tiene una puerta redonda, como una ventana de barco.'},
+  {k:'puerta',lugar:'detrás de la puerta de entrada',adiv:'Por mí entra todo el mundo en esta casa, y para abrirme hace falta una llave.',pista:'Es la primera puerta que cruzáis al llegar.'},
+  {k:'abrigos',lugar:'en el bolsillo de un abrigo colgado',adiv:'Nos colgáis al llegar de la calle y os quitamos el frío. Uno de nosotros guarda algo en el bolsillo.',pista:'Buscad donde se cuelgan los abrigos.'},
+  {k:'reloj',lugar:'junto al reloj',adiv:'Tengo agujas y no coso. Tengo números y no sé contar. Hago tic, tac.',pista:'Os dice qué hora es.'},
+  {k:'planta',lugar:'en una maceta, entre las hojas',adiv:'Bebo agua y no tengo boca. Tengo hojas y no soy un libro.',pista:'Vive en una maceta.'},
+  {k:'frutero',lugar:'en el frutero',adiv:'Aquí descansan las manzanas, los plátanos y las naranjas.',pista:'Está en la cocina o en el comedor, lleno de fruta.'},
+  {k:'tele',lugar:'detrás de la tele',adiv:'Tengo una pantalla grande y cuento dibujos y películas, pero no soy una tablet.',pista:'Se enciende con un mando. Mirad por detrás.'},
+  {k:'tio',lugar:'debajo de la manta del Tió',adiv:'Soy un tronco con cara sonriente y barretina roja. Me dais de comer y en Nochebuena me cantáis.',pista:'Lleva una manta para no pasar frío. Mirad debajo.'}];
+const spotDef=k=>SPOTS.find(s=>s.k===k);
+
+/* ---------- configuración (se guarda en la tablet) ---------- */
+const LV=['','Pequeña: 4 o 5 años','Mediana: 6 o 7 años','Mayor: 8 años o más'];
+const PCOL=['#ffc83d','#ff8fb1','#5ad1ff','#7fe0a8'];
+const MENU='index.html';
+const K_CFG='estrella-equipo-cfg',K_PAR='estrella-equipo-partida';
+const DEF={players:[{name:'',lvl:1},{name:'',lvl:2},{name:'',lvl:3}],spots:['nevera','sofa','zapatos','libros','mesa','arbol'].map(k=>({k,lugar:'',adiv:''})),listo:false};
+function merge(d){const c=JSON.parse(JSON.stringify(DEF));if(!d)return c;
+  if(Array.isArray(d.players)&&d.players.length>=2)c.players=d.players.slice(0,4).map(p=>({name:String(p&&p.name||'').slice(0,20),lvl:[1,2,3].includes(p&&p.lvl)?p.lvl:2}));
+  if(Array.isArray(d.spots))d.spots.slice(0,6).forEach((s,i)=>{if(s&&(s.k==='otro'||spotDef(s.k)))c.spots[i]={k:s.k,lugar:String(s.lugar||''),adiv:String(s.adiv||'')}});
+  c.listo=!!d.listo;return c}
+let cfg=merge(null);
+try{const n=JSON.parse(localStorage.getItem('estrella2-cfg')||'null');if(n&&n.nina&&n.nina.name)cfg.players[0].name=String(n.nina.name).slice(0,20)}catch(e){}
+try{const g=JSON.parse(localStorage.getItem(K_CFG)||'null');if(g)cfg=merge(g)}catch(e){}
+function save(){try{localStorage.setItem(K_CFG,JSON.stringify(cfg))}catch(e){}}
+const pn=i=>(cfg.players[i]&&cfg.players[i].name)||('Jugador '+(i+1));
+const nombres=()=>{const a=cfg.players.map((p,i)=>pn(i));return a.slice(0,-1).join(', ')+' y '+a.at(-1)};
+const conNombres=()=>cfg.players.every(p=>p.name);
+function chip(i,size,cls=''){return `<span class="face ${size<60?'sm':''} ${cls}" style="width:${size}px;height:${size}px;background:${PCOL[i]};font-size:${Math.round(size*.5)}px">${esc(pn(i).trim().charAt(0).toUpperCase())}</span>`}
+function spot(n){const s=cfg.spots[n]||{};
+  if(s.k==='otro')return {lugar:s.lugar||'en un sitio secreto',adiv:s.adiv||'Esta pista no tiene adivinanza. Tendréis que buscar por toda la casa con los ojos muy abiertos.',pista:'Pedid a un mayor que os diga «frío» o «caliente» mientras buscáis.'};
+  return spotDef(s.k)||SPOTS[n]}
+
+/* ---------- fondos ---------- */
+function starsSvg(n,seed,h=260){let s=seed,out='';const r=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++)out+=`<circle cx="${(r()*800).toFixed(0)}" cy="${(r()*h).toFixed(0)}" r="${(r()*2.2+.6).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.4).toFixed(2)}"/>`;return out}
+function bg(kind,extra=''){
+  const defs=`<defs><linearGradient id="noche" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1440"/><stop offset="1" stop-color="#3a3f9a"/></linearGradient><linearGradient id="tarde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2470"/><stop offset=".7" stop-color="#d9708f"/><stop offset="1" stop-color="#ffb37a"/></linearGradient><radialGradient id="brillo"><stop offset="0" stop-color="#fff6c2"/><stop offset=".4" stop-color="#ffc83d" stop-opacity=".7"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></radialGradient></defs>`;
+  let b='';
+  if(kind==='cielo'){b=`<rect width="800" height="400" fill="url(#noche)"/>${starsSvg(70,3)}<circle cx="680" cy="80" r="44" fill="#fff4c9"/>
+    <path d="M0 330 L60 330 L60 290 L100 260 L140 290 L140 330 L200 330 L200 300 L250 270 L300 300 L300 330 L380 330 L380 280 L430 245 L480 280 L480 330 L560 330 L560 295 L610 265 L660 295 L660 330 L800 330 L800 400 L0 400Z" fill="#0a0f2e"/>
+    <rect x="80" y="298" width="16" height="16" fill="#ffd66b"/><rect x="415" y="290" width="18" height="18" fill="#ffd66b"/><rect x="270" y="304" width="14" height="14" fill="#ffd66b"/><rect x="600" y="300" width="16" height="16" fill="#ffd66b"/>`}
+  if(kind==='casa'){b=`<rect width="800" height="400" fill="#5b2a3c"/><rect y="300" width="800" height="100" fill="#3b1a26"/><rect x="90" y="60" width="220" height="170" rx="10" fill="#0d1440"/>
+    <g fill="#fff"><circle cx="120" cy="90" r="2"/><circle cx="160" cy="120" r="1.5"/><circle cx="250" cy="85" r="2"/><circle cx="280" cy="130" r="1.4"/><circle cx="140" cy="190" r="1.8"/><circle cx="230" cy="200" r="2"/><circle cx="270" cy="180" r="1.3"/><circle cx="180" cy="165" r="1.5"/></g>
+    <path d="M90 145h220M200 60v170" stroke="#5b2a3c" stroke-width="10"/>
+    <polygon points="600,40 520,200 680,200" fill="#1f7a4d"/><polygon points="600,100 500,290 700,290" fill="#17663f"/><rect x="585" y="290" width="30" height="30" fill="#6b3b1f"/>
+    <circle cx="560" cy="180" r="9" fill="#ff5c8a"/><circle cx="640" cy="160" r="9" fill="#ffc83d"/><circle cx="600" cy="240" r="9" fill="#5ad1ff"/><circle cx="545" cy="262" r="9" fill="#ffc83d"/><circle cx="655" cy="255" r="9" fill="#ff5c8a"/>
+    <rect x="520" y="300" width="50" height="38" fill="#ff5c8a"/><rect x="540" y="300" width="10" height="38" fill="#ffc83d"/><rect x="630" y="306" width="44" height="32" fill="#5ad1ff"/>`}
+  if(kind==='bosque'){b=`<rect width="800" height="400" fill="url(#noche)"/>${starsSvg(50,11,200)}<path d="M0 300 Q200 260 400 295 T800 285 V400 H0Z" fill="#eef3ff"/>`+
+    [[60,300,1],[170,280,1.3],[300,300,.9],[520,290,1.2],[650,300,1],[740,285,1.4]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><polygon points="0,-150 -55,-40 55,-40" fill="#145c3a"/><polygon points="0,-110 -65,0 65,0" fill="#0f4d30"/><polygon points="0,-150 -30,-90 30,-90" fill="#fff" opacity=".85"/><rect x="-8" y="0" width="16" height="20" fill="#4a2b16"/></g>`).join('')}
+  if(kind==='playa'){b=`<rect width="800" height="400" fill="url(#tarde)"/>${starsSvg(25,5,120)}<circle cx="400" cy="230" r="70" fill="#ffe08a"/><rect y="230" width="800" height="90" fill="#2f5fb3"/><path d="M0 250 q40 -10 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#9cc8ff" stroke-width="5" fill="none"/><path d="M0 280 q40 -10 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#9cc8ff" stroke-width="4" fill="none" opacity=".6"/><path d="M0 310 Q400 290 800 315 V400 H0Z" fill="#f3d39b"/>`}
+  if(kind==='castillo'){b=`<rect width="800" height="400" fill="url(#noche)"/>${starsSvg(60,17,220)}<circle cx="120" cy="80" r="38" fill="#fff4c9"/>
+    <g fill="#6b5fb5"><rect x="250" y="150" width="300" height="200"/><rect x="210" y="90" width="80" height="260"/><rect x="510" y="90" width="80" height="260"/><rect x="360" y="60" width="80" height="120"/></g>
+    <g fill="#ff5c8a"><polygon points="250,90 210,90 250,30 290,90"/><polygon points="550,90 510,90 550,30 590,90"/><polygon points="400,60 360,60 400,5 440,60"/></g>
+    <path d="M360 350 V280 a40 40 0 0 1 80 0 V350Z" fill="#2a1d55"/><g fill="#ffd66b"><rect x="235" y="140" width="22" height="30" rx="11"/><rect x="540" y="140" width="22" height="30" rx="11"/><rect x="389" y="90" width="22" height="30" rx="11"/><rect x="300" y="200" width="22" height="30" rx="11"/><rect x="478" y="200" width="22" height="30" rx="11"/></g><rect y="350" width="800" height="50" fill="#1e7a50"/>`}
+  if(kind==='final'){b=`<rect width="800" height="400" fill="url(#noche)"/>${starsSvg(90,23,400)}<circle cx="400" cy="150" r="150" fill="url(#brillo)"/><polygon fill="#ffc83d" points="400,60 424,128 496,128 438,170 460,238 400,196 340,238 362,170 304,128 376,128"/>`}
+  return `<svg class="bg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">${defs}${b}${extra}</svg>`}
+
+/* ---------- voz y sonidos ---------- */
+const speakerSvg='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const muteSvg='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+let sound=true,tts=null,tok=0,actx=null;
+(async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){tts=null}})();
+function stopAll(){try{tts?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+async function speak(t){if(!sound||!t)return;
+  try{if(tts){await tts.speak(t,{language:'es'});return}}catch(e){if(e&&e.code==='viewer_stopped')return}
+  if('speechSynthesis' in window){await new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.92;const vs=speechSynthesis.getVoices(),v=vs.find(v=>/^es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,t.length*120+2000)}catch(e){res()}})}}
+async function narrate(t){++tok;stopAll();await speak(t)}
+const dicho=(t,max=7000)=>Promise.race([narrate(t),wait(max)]);
+function despierta(){if(!sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=actx||new AC();if(actx.state==='suspended')actx.resume()}catch(e){}}
+addEventListener('pointerdown',despierta,{passive:true});
+function tono(f,d=.32){if(!sound||!actx)return;try{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+$('#sonido').onclick=()=>{sound=!sound;if(!sound)stopAll();drawSound()};
+const drawSound=()=>{$('#sonido').innerHTML=sound?speakerSvg:muteSvg};drawSound();
+$('#repetir').innerHTML=speakerSvg+'<span>Otra vez</span>';
+$('#repetir').onclick=()=>narrate(SC[cur]().text);
+
+/* ---------- partida ---------- */
+const fresh=()=>({on:false,team:'',rayos:0,stars:[],nivel:0,at:''});
+let E=fresh(),cur='inicio';
+function saveE(){try{localStorage.setItem(K_PAR,JSON.stringify({cur,E,t:Date.now()}))}catch(e){}}
+function go(id){stopScan();cur=id;if(id!=='inicio'&&id!=='quien'){E.at=id;E.on=id!=='efin'}saveE();render(true)}
+const next=(label,to)=>el=>{el.innerHTML=`<button class="btn">${esc(label)}</button>`;el.firstChild.onclick=()=>go(to)};
+function fallo(b,t){b.classList.remove('mal');void b.offsetWidth;b.classList.add('mal');const m=$('#msg');if(m)m.textContent=t;narrate(t)}
+async function bravo(i){stopAll();await Promise.race([speak(pick(['¡Muy bien','¡Genial','¡Eso es','¡Bravo'])+', '+pn(i)+'!'),wait(3500)])}
+const NUM=['un','dos','tres','cuatro','cinco','seis'];
+const EQUIPOS=[['estrella','#5ad1ff','Las Estrellas Fugaces'],['luna','#ffc83d','Las Lunas Valientes'],['sol','#ffb36b','Los Cometas Veloces'],['corazon','#ff5c8a','Los Corazones Mágicos']];
+const TW=()=>cfg.players.map((p,i)=>i);
+
+/* turnos: llama a cada jugador y le pasa su prueba */
+function turnos(el,ronda,fin,pre=''){const n=cfg.players.length;let k=0;
+  const sig=()=>{if(!el.isConnected)return;if(k>=n)return fin();const i=k;
+    el.innerHTML=`<div class="turno">${chip(i,104)}<p class="q">Le toca a ${esc(pn(i))}</p><button class="btn" id="soyyo">¡Soy yo!</button></div>`;
+    narrate((k===0&&pre?pre+' ':'')+`Le toca a ${pn(i)}.`);
+    $('#soyyo').onclick=()=>ronda(i,cfg.players[i].lvl,el,async()=>{k++;await bravo(i);sig()})};
+  sig()}
+
+/* prueba 1: el candado */
+function pregunta(lvl){
+  if(lvl===1){const r=ri(3,9);return {r,html:estrellitas(r),cap:'¿Cuántas estrellas hay?',say:'¿Cuántas estrellas hay? Cuéntalas con el dedo.',mal:'Casi. Cuéntalas otra vez, despacito.'}}
+  const mal='Casi. Piénsalo otra vez. Tu equipo puede ayudarte.';
+  if(lvl===2){if(Math.random()<.5){const a=ri(1,8),b=ri(1,9-a);return {r:a+b,html:`${a} + ${b}`,say:`¿Cuánto es ${a} más ${b}?`,mal}}
+    const r=ri(1,8),b=ri(1,10-r);return {r,html:`${r+b} − ${b}`,say:`¿Cuánto es ${r+b} menos ${b}?`,mal}}
+  const t=ri(1,3),r=ri(2,9);
+  if(t===1){const b=ri(6,28);return {r,html:`${r+b} − ${b}`,say:`¿Cuánto es ${r+b} menos ${b}?`,mal}}
+  if(t===2){const a=ri(6,15);return {r,html:`${a} + ? = ${a+r}`,say:`¿Qué número falta? ${a} más algo es igual a ${a+r}.`,mal}}
+  return {r,html:`La mitad de ${2*r}`,say:`¿Cuál es la mitad de ${2*r}?`,mal}}
+function candado(el,fin){const dig=cfg.players.map(()=>null);
+  const cab=()=>`<div class="slots" aria-label="Candado">${dig.map((d,i)=>`<span class="slot" style="--c:${PCOL[i]}">${d??'?'}</span>`).join('')}</div>`;
+  turnos(el,(i,lvl,box,ok)=>{const q=pregunta(lvl);
+    box.innerHTML=`<div class="duo"><div class="col">${cab()}<p class="q">${q.cap||'¿Qué número es?'}</p><div class="reto">${q.html}</div></div><div class="keypad">${[1,2,3,4,5,6,7,8,9].map(x=>`<button data-x="${x}">${x}</button>`).join('')}</div></div><p class="msg" id="msg"></p>`;
+    narrate(q.say);
+    box.querySelectorAll('.keypad button').forEach(b=>b.onclick=()=>{if(dig[i]!==null)return;if(+b.dataset.x===q.r){dig[i]=q.r;box.querySelector('.slots').outerHTML=cab();tono(880);ok()}else fallo(b,q.mal)})},
+  ()=>{el.innerHTML=cab()+'<p class="q">¡Clic! El candado se abre.</p>';narrate('¡Clic! El candado se abre.');setTimeout(()=>{if(el.isConnected)fin()},1900)},
+  'Para abrir el candado, cada uno tiene que descubrir su número.')}
+
+/* prueba 2: todos a la vez */
+function manos(el,fin){const n=cfg.players.length,held=new Set(),cnt=cfg.players.map(()=>0);let t0=0,done=false,modo='hold';
+  el.innerHTML=`<div class="manos">${cfg.players.map((p,i)=>`<button class="mano" data-i="${i}" style="--c:${PCOL[i]}">${shapeSvg('estrella',PCOL[i])}<span>${esc(pn(i))}</span></button>`).join('')}</div><div class="barra" aria-hidden="true"><i id="prog"></i></div><p class="msg" id="msg">Todos a la vez, sin soltar…</p><button class="btn ghost" id="alt">No nos sale</button>`;
+  narrate('Poned cada uno un dedo en vuestra estrella, todos a la vez, y no lo levantéis hasta que se llene la barra.');
+  const prog=$('#prog'),bs=[...el.querySelectorAll('.mano')];
+  const win=()=>{if(done)return;done=true;prog.style.width='100%';$('#msg').textContent='¡La puerta se abre!';tono(660);narrate('¡La puerta se abre!');setTimeout(()=>{if(prog.isConnected)fin()},1800)};
+  const tick=()=>{if(done||!prog.isConnected)return;if(modo==='hold'){if(held.size===n){const f=(performance.now()-t0)/4000;prog.style.width=Math.min(100,f*100)+'%';if(f>=1)return win()}else prog.style.width='0%'}requestAnimationFrame(tick)};
+  bs.forEach((b,i)=>{const up=()=>{if(modo!=='hold')return;held.delete(i);b.classList.remove('on')};
+    b.addEventListener('pointerdown',e=>{if(modo!=='hold'||done)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}held.add(i);b.classList.add('on');if(held.size===n)t0=performance.now()});
+    b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+    b.addEventListener('click',()=>{if(modo!=='taps'||done||cnt[i]>=5)return;cnt[i]++;tono(520+cnt[i]*60,.15);b.querySelector('span').textContent=`${pn(i)} ${cnt[i]}/5`;b.classList.toggle('on',cnt[i]>=5);prog.style.width=(cnt.reduce((a,c)=>a+c,0)/(5*n)*100)+'%';if(cnt.every(c=>c>=5))win()})});
+  $('#alt').onclick=()=>{modo='taps';held.clear();bs.forEach(b=>b.classList.remove('on'));prog.style.width='0%';$('#alt').hidden=true;const t='Vale, de otra manera: tocad cada uno vuestra estrella cinco veces.';$('#msg').textContent=t;narrate(t)};
+  requestAnimationFrame(tick)}
+
+/* prueba 3: las letras */
+const INI=[['luna','L'],['corazon','C'],['estrella','E'],['sol','S'],['arbol','A'],['regalo','R'],['campana','C']];
+const PAL2=[['luna','LUNA'],['sol','SOL'],['regalo','REGALO'],['campana','CAMPANA'],['estrella','ESTRELLA'],[null,'NIEVE'],[null,'DUENDE'],[null,'TRINEO']];
+const PAL3=[['TRINEO','Papá Noel viaja montado en él.'],['DUENDE','Pistachín es uno, y tiene las orejas de punta.'],['REGALO','Viene envuelto en papel y con un lazo.'],['CASTILLO','Allí viven los reyes y las princesas.'],['CAMPANA','Cuando la mueves hace din, don.'],['ESTRELLA','Brilla en el cielo por la noche.'],['NAVIDAD','La fiesta que celebramos el 25 de diciembre.'],['NIEVE','Es blanca, fría y cae del cielo en invierno.']];
+const otras=(c,n,pool)=>shuffle([...pool].filter(x=>x!==c)).slice(0,n);
+const VOC='AEIOU',CON='BCDFGLMNPRST';
+function opciones(box,q,ok){
+  box.innerHTML=`<div class="dibujo">${q.pic?shapeSvg(q.pic,SH.find(s=>s.k===q.pic)?.color||'#ffc83d'):''}${q.word?`<span class="palabra">${q.word}</span>`:''}</div><p class="q">${esc(q.t)}</p><div class="letras">${shuffle(q.opts).map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><p class="msg" id="msg"></p>`;
+  narrate(q.say||q.t);let hecho=false;
+  box.querySelectorAll('.letras button').forEach(b=>b.onclick=()=>{if(hecho)return;if(b.dataset.c===q.r){hecho=true;tono(880);ok()}else fallo(b,'Esa no es. Prueba con otra letra.')})}
+function letras(el,fin){turnos(el,(i,lvl,box,ok)=>{
+  if(lvl===3){const [w,def]=pick(PAL3);let tiles=shuffle([...w]);if(tiles.join('')===w)tiles.reverse();let pos=0;
+    box.innerHTML=`<p class="q">${esc(def)}</p><div class="huecos">${[...w].map(()=>'<span></span>').join('')}</div><div class="letras">${tiles.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><p class="msg" id="msg"></p>`;
+    narrate(`Ordena las letras para escribir la palabra secreta. Una pista: ${def}`);
+    const hs=box.querySelectorAll('.huecos span');
+    box.querySelectorAll('.letras button').forEach(b=>b.onclick=()=>{if(pos>=w.length)return;if(b.dataset.c===w[pos]){hs[pos].textContent=w[pos];b.classList.add('usada');b.disabled=true;pos++;tono(500+pos*50,.15);if(pos===w.length)ok()}else fallo(b,'Esa letra no va ahora. Piensa cómo empieza la palabra.')});
+    return}
+  const qs=shuffle(lvl===1?INI:PAL2).slice(0,2).map(x=>{
+    if(lvl===1){const [k,c]=x;return {pic:k,r:c,t:'¿Con qué letra empieza?',say:`¿Con qué letra empieza ${NOMBRE[k]}?`,opts:[c,...otras(c,3,'ACEGLMPRST')]}}
+    const [k,w]=x,j=ri(0,w.length-1),c=w[j];return {pic:k,word:w.slice(0,j)+'_'+w.slice(j+1),r:c,t:'¿Qué letra falta?',say:`Falta una letra en la palabra ${w.toLowerCase()}. ¿Cuál es?`,opts:[c,...otras(c,3,VOC.includes(c)?VOC:CON)]}});
+  opciones(box,qs[0],async()=>{await Promise.race([speak('¡Bien! Otra más.'),wait(2500)]);opciones(box,qs[1],ok)})},
+  fin,'Hay que arreglar las palabras del libro de hechizos.')}
+
+/* prueba 4: memoria por turnos */
+function memoria(el,fin){const n=cfg.players.length,pares=cfg.players.some(p=>p.lvl>1)?6:4;
+  const deck=shuffle([...SH.slice(0,pares),...SH.slice(0,pares)]);let open=[],found=0,turn=0,lock=false;
+  el.innerHTML=`<p class="q turnomem" id="tur"></p><div class="mem ${pares===4?'p4':''}">${deck.map((s,j)=>`<button class="carta" data-j="${j}" aria-label="Carta ${j+1}"><span class="dorso">${shapeSvg('estrella','#fff8ea','')}</span><span class="cara">${shapeSvg(s.k,s.color,'')}</span></button>`).join('')}</div>`;
+  const tur=say=>{const i=turn%n;$('#tur').innerHTML=`${chip(i,46)}<span>Turno de ${esc(pn(i))}</span>`;if(say)narrate(pn(i))};
+  tur(false);narrate(`Buscad las parejas dando la vuelta a dos cartas. Cada vez le toca a uno. Empieza ${pn(0)}.`);
+  el.querySelectorAll('.carta').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');open.push(b);tono(600,.12);
+    if(open.length<2)return;lock=true;const [a,c]=open;
+    if(deck[+a.dataset.j].k===deck[+c.dataset.j].k){a.classList.add('ok');c.classList.add('ok');found++;open=[];tono(880);
+      if(found===pares){narrate('¡Todas las parejas!');setTimeout(()=>{if(el.isConnected)fin()},1600);return}
+      turn++;lock=false;tur(true)}
+    else setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');open=[];turn++;lock=false;if($('#tur'))tur(true)},1100)})}
+
+/* prueba 5: las campanas */
+function campanas(el,fin){const cols=['#ffc83d','#ff5c8a','#5ad1ff','#7fe0a8'],fr=[523,659,784,1047];
+  turnos(el,(i,lvl,box,ok)=>{const seq=[];while(seq.length<lvl+2){const x=ri(0,3);if(seq.length<2||!(seq.at(-1)===x&&seq.at(-2)===x))seq.push(x)}
+    let pos=0,busy=true;
+    box.innerHTML=`<div class="camp">${cols.map((c,j)=>`<button data-j="${j}" aria-label="Campana ${j+1}">${shapeSvg('campana',c,'')}</button>`).join('')}</div><p class="msg" id="msg">Mira y escucha…</p><button class="btn ghost" id="otra">Escuchar otra vez</button>`;
+    const bs=[...box.querySelectorAll('.camp button')],vivo=()=>bs[0].isConnected,m=t=>{const e=$('#msg');if(e)e.textContent=t};
+    const flash=j=>{bs[j].classList.add('on');tono(fr[j]);setTimeout(()=>bs[j].classList.remove('on'),380)};
+    const play=async()=>{busy=true;pos=0;m('Mira y escucha…');await wait(600);for(const j of seq){if(!vivo())return;flash(j);await wait(700)}if(!vivo())return;busy=false;m('¡Ahora tú! Tócalas en el mismo orden.')};
+    bs.forEach((b,j)=>b.onclick=()=>{if(busy)return;flash(j);if(j===seq[pos]){pos++;if(pos===seq.length){busy=true;m('¡Perfecto!');setTimeout(()=>{if(vivo())ok()},600)}}else{busy=true;m('Casi. Fíjate otra vez.');setTimeout(()=>{if(vivo())play()},900)}});
+    $('#otra').onclick=()=>{if(!busy)play()};
+    dicho('Mira y escucha las campanas. Luego tócalas en el mismo orden.').then(()=>{if(vivo())play()})},
+  fin,'Las campanas suenan en un orden secreto.')}
+
+/* prueba 6: ordenar los regalos */
+function regalos(el,fin){turnos(el,(i,lvl,box,ok)=>{const cnt=lvl+3,max=[0,9,30,99][lvl],set=new Set();while(set.size<cnt)set.add(ri(1,max));
+    const desc=lvl===3,nums=[...set],orden=[...nums].sort((a,b)=>desc?b-a:a-b);let pos=0;
+    const t=desc?'Toca los regalos del número más grande al más pequeño.':'Toca los regalos del número más pequeño al más grande.';
+    box.innerHTML=`<p class="q">${t}</p><div class="regalos">${shuffle(nums).map(x=>`<button data-x="${x}" aria-label="Regalo ${x}">${shapeSvg('regalo',PCOL[i],'')}<b>${x}</b></button>`).join('')}</div><p class="msg" id="msg"></p>`;
+    narrate(t);
+    box.querySelectorAll('.regalos button').forEach(b=>b.onclick=()=>{if(pos>=cnt)return;if(+b.dataset.x===orden[pos]){b.classList.add('hecho');b.disabled=true;pos++;tono(480+pos*60,.15);if(pos===cnt)ok()}else fallo(b,'Ese todavía no. Mira bien los números.')})},
+  fin,'Hay que ordenar los regalos del trineo.')}
+
+/* final: la palabra mágica con las letras de las tarjetas */
+function palabra(el,fin){const n=cfg.players.length;let k=0;
+  const sig=()=>{if(!el.isConnected)return;if(k===6){el.innerHTML=`<div class="huecos">${SH.map(s=>`<span style="--c:${s.color}">${s.letra}</span>`).join('')}</div>`;tono(1047,.5);setTimeout(()=>{if(el.isConnected)fin()},1200);return}
+    const sh=SH[k],i=k%n,t=`${pn(i)}, ¿qué letra hay en la tarjeta ${sh.de}?`;
+    el.innerHTML=`<div class="huecos">${SH.map((s,j)=>`<span style="--c:${s.color}">${j<k?s.letra:shapeSvg(s.k,s.color,'')}</span>`).join('')}</div><p class="q">${chip(i,46)} ${esc(t)}</p><div class="letras">${shuffle([sh.letra,...otras(sh.letra,4,'CDEFGMNOPSTU')]).map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><p class="msg" id="msg"></p><button class="btn ghost" id="ayuda">No encontramos esa tarjeta</button>`;
+    narrate((k===0?'¡Tenéis los seis rayos! Para encender la estrella hace falta la palabra mágica. Cada tarjeta tiene una letra grande: miradlas bien. ':'')+t);
+    el.querySelectorAll('.letras button').forEach(b=>b.onclick=()=>{if(b.dataset.c===sh.letra){k++;tono(700+k*40,.15);sig()}else fallo(b,'Esa no es. Mira la letra grande de la tarjeta.')});
+    $('#ayuda').onclick=()=>el.querySelector(`.letras button[data-c="${sh.letra}"]`).classList.add('pista')};
+  sig()}
+
+/* búsqueda de la tarjeta con adivinanza */
+function hunt6(n,to){return el=>{const sh=SH[n],sp=spot(n);
+  const extra=[`Segunda pista: ${sp.pista}`,`Pistachín se rinde: la tarjeta está ${sp.lugar}.`];
+  el.innerHTML=`<div class="hunt">${shapeSvg(sh.k,sh.color)}<p class="lugar">Buscad la tarjeta ${sh.de}</p><p class="premio" id="premio"></p><p class="pista" id="pista" hidden></p>
+    <button class="btn" id="escanear">Escanear la tarjeta</button>
+    <label class="btn" id="fotoBtn" hidden>Hacer una foto a la tarjeta<input id="foto" type="file" accept="image/*" capture="environment" hidden></label>
+    <div class="fila"><button class="btn ghost" id="mas"></button><button class="btn ghost" id="alt">No funciona la cámara</button></div>
+    <p class="msg" id="msg"></p><div class="shapes" id="shapes" hidden></div></div>`;
+  const pinta=()=>{$('#premio').innerHTML=`Si la encontráis ahora ganáis ${estrellitas(3-E.nivel)}`;const p=$('#pista');p.hidden=E.nivel===0;p.textContent=extra.slice(0,E.nivel).join(' ');const m=$('#mas');m.hidden=E.nivel>=2;m.textContent=E.nivel===0?'Otra pista':'Decidnos dónde está'};
+  pinta();
+  $('#mas').onclick=()=>{if(E.nivel>=2)return;E.nivel++;saveE();pinta();narrate(extra[E.nivel-1])};
+  const ok=async()=>{E.stars[n]=3-E.nivel;E.rayos=n+1;E.nivel=0;saveE();drawRayos();$('#fiestaTxt').textContent=`¡Rayo ${n+1} de 6!`;$('#fiesta').classList.add('on');tono(1047,.5);stopAll();
+    await Promise.race([speak(n===5?'¡Lo habéis conseguido! Ya tenéis los seis rayos.':`¡Muy bien, equipo! Ya tenéis ${NUM[n]} ${n?'rayos':'rayo'} de la estrella.`),wait(6000)]);
+    setTimeout(()=>{$('#fiesta').classList.remove('on');go(to)},600)};
+  const msg=t=>{$('#msg').textContent=t;narrate(t)};
+  const otra=c=>`Esa es la tarjeta ${SH[+c.slice(-1)-1].de}. Dejadla donde estaba y buscad la ${sh.de}.`;
+  $('#escanear').onclick=async()=>{stopAll();tono(700,.12);const r=await scanFor('ESTRELLA-'+(n+1),c=>{const t=otra(c);$('#scanTxt').textContent=t;narrate(t)});
+    if(!$('#escanear'))return;
+    if(r==='ok')return ok();
+    if(r==='nocam'){$('#escanear').hidden=true;$('#fotoBtn').hidden=false;msg('No se ha podido abrir la cámara. Probad a hacerle una foto.')}};
+  $('#foto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#msg').textContent='Mirando la foto…';
+    const code=await readQR(f),m=/^ESTRELLA-([1-6])$/.exec(code||'');
+    if(m&&+m[1]===n+1)return ok();
+    if(m)return msg(otra(m[0]));
+    msg('No he podido verla bien. Acercaos un poco más y probad otra vez.')};
+  $('#alt').onclick=()=>{const box=$('#shapes');box.hidden=false;
+    box.innerHTML=shuffle(SH).map(s=>`<button data-k="${s.k}" aria-label="${s.name}">${shapeSvg(s.k,s.color,'')}</button>`).join('');
+    narrate('¿Qué dibujo tiene la tarjeta que habéis encontrado?');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.k===sh.k)ok();else msg(`Esa no es. Buscad la tarjeta ${sh.de}.`)})}}}
+/* cámara en directo: lector nativo si existe, si no jsQR */
+let stream=null,scanning=false,detector=null;
+try{if('BarcodeDetector' in window)detector=new BarcodeDetector({formats:['qr_code']})}catch(e){detector=null}
+const cv=document.createElement('canvas'),cvx=cv.getContext('2d',{willReadFrequently:true});
+async function detect(v){if(detector){try{const r=await detector.detect(v);if(r&&r[0])return r[0].rawValue.trim()}catch(e){}}
+  if(window.jsQR&&v.videoWidth){const s=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));cv.width=v.videoWidth*s|0;cv.height=v.videoHeight*s|0;cvx.drawImage(v,0,0,cv.width,cv.height);const d=cvx.getImageData(0,0,cv.width,cv.height);const r=jsQR(d.data,cv.width,cv.height,{inversionAttempts:'dontInvert'});if(r&&r.data)return r.data.trim()}return null}
+function stopScan(){scanning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#scan').classList.remove('on')}
+$('#scanCancel').onclick=stopScan;
+async function scanFor(expected,onWrong){$('#scanTxt').textContent='Enfoca la tarjeta';$('#scan').classList.add('on');
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}catch(e){stopScan();return 'nocam'}
+  const v=$('#video');v.srcObject=stream;await v.play().catch(()=>{});scanning=true;let lastWrong=0;
+  while(scanning){const code=await detect(v);if(code){if(code===expected){stopScan();return 'ok'}
+      if(/^ESTRELLA-[1-6]$/.test(code)&&Date.now()-lastWrong>5000){lastWrong=Date.now();onWrong&&onWrong(code)}}
+    await wait(150)}
+  return 'cancel'}
+async function readQR(file){try{if(!window.jsQR)return null;const img=await createImageBitmap(file);
+  for(const max of [1200,800,1600]){const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height);const r=jsQR(d.data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(r&&r.data)return r.data.trim()}
+  }catch(e){}return null}
+
+/* ---------- escenas ---------- */
+const caida='<g class="fall" style="transform-origin:640px 60px"><polygon fill="#ffc83d" points="640,30 650,52 674,52 655,66 662,90 640,76 618,90 625,66 606,52 630,52"/></g>';
+const SC={
+  inicio:()=>{const sigue=E.on&&E.at&&!!SC[E.at];
+    return {bg:'cielo',who:conNombres()?TW():[],text:sigue?`La misión del equipo está a medias: lleváis ${E.rayos} de 6 rayos. ¿Seguís?`:'¡Hola, equipo! El duende Pistachín ha vuelto a hacer de las suyas. ¿Preparados para una misión que solo se puede superar entre todos?',
+      ui:el=>{el.innerHTML=(sigue?'<button class="btn" id="b1">Seguir la misión</button><button class="btn ghost" id="b2">Empezar de cero</button>':'<button class="btn" id="b2">¡Empezar la misión!</button>')+(MENU?'<a class="btn ghost" id="b3" style="text-decoration:none" href="'+MENU+'">Volver al menú</a>':'');
+        if(sigue)$('#b1').onclick=()=>go(E.at);
+        $('#b2').onclick=()=>{E=fresh();go(cfg.listo&&conNombres()?'e1':'quien')}}}},
+  quien:()=>({bg:'casa',who:conNombres()?TW():[],text:conNombres()?`Juegan ${nombres()}. Si las seis tarjetas ya están escondidas, ¡podéis empezar!`:'Antes de empezar hace falta un mayor: tiene que escribir quién juega y esconder las seis tarjetas por la casa.',
+    ui:el=>{el.innerHTML=`<button class="btn ${conNombres()?'ghost':''}" id="b1">Abrir la zona de mayores</button>${conNombres()?'<button class="btn" id="b2">¡Todo listo!</button>':''}`;
+      $('#b1').onclick=abrirMay;if($('#b2'))$('#b2').onclick=()=>{cfg.listo=true;save();go('e1')}}}),
+  e1:()=>({bg:'cielo',extra:caida,who:TW(),text:'¡Atención, equipo! El duende Pistachín ha roto la estrella en seis rayos y los ha escondido por toda la casa. Y los ha guardado con pruebas que nadie puede superar solo.',ui:next('Seguir','e2')}),
+  e2:()=>({bg:'casa',who:TW(),text:'Todo buen equipo necesita un nombre. Elegidlo entre todos.',ui:el=>{el.innerHTML=`<div class="fila">${EQUIPOS.map(([k,c,t],j)=>`<button class="choice" data-j="${j}">${shapeSvg(k,c,'')}<span>${t}</span></button>`).join('')}</div>`;
+    el.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{E.team=EQUIPOS[+b.dataset.j][2];go('e3')})}}),
+  e3:()=>({bg:'casa',who:TW(),text:`¡Equipo ${E.team||'Estrella'}, estas son las reglas! En cada prueba jugáis todos. Cuando la tablet diga tu nombre, te toca a ti. Los demás pueden ayudar con ideas, pero con las manos quietas. Después de cada prueba, Pistachín os dará una adivinanza para encontrar una tarjeta escondida.`,ui:next('¡Entendido!','p1')}),
+  ef1:()=>({bg:'cielo',mini:true,quiet:true,text:'¡Tenéis los seis rayos! Pero la estrella solo se enciende con la palabra mágica, y sus letras están en las tarjetas.',ui:el=>palabra(el,()=>go('ef2'))}),
+  ef2:()=>({bg:'cielo',text:'La palabra mágica es… ¡BRILLA! A la de tres, gritadla todos juntos y tocad la estrella. Una, dos y… ¡tres!',ui:el=>{el.innerHTML=`<button class="estrellon" id="b1" aria-label="¡Brilla!">${shapeSvg('estrella','#ffc83d','')}</button>`;$('#b1').onclick=()=>{tono(1047,.6);go('efin')}}}),
+  efin:()=>{const tot=E.stars.reduce((a,c)=>a+(c||0),0);
+    return {bg:'final',who:TW(),text:`¡La estrella vuelve a brillar en el cielo! Equipo ${E.team||'Estrella'}, lo habéis conseguido juntos: ${nombres()}. Habéis ganado ${tot} de 18 estrellitas. ${tot>=16?'Sois un equipo de oro.':tot>=11?'Sois un equipo de plata.':'Sois un equipo de bronce.'}`,
+      ui:el=>{el.innerHTML=`<div class="total" aria-hidden="true">${estrellitas(tot)}</div><button class="btn" id="b1">Jugar otra vez</button>`;$('#b1').onclick=()=>{E=fresh();go('inicio')}}}}
+};
+const ET=[
+  {bg:'bosque',game:candado,how:'Abrid el candado: cada uno descubre su número.',intro:()=>`Primera prueba, en el bosque nevado. Pistachín ha cerrado su cofre con un candado de ${NUM[cfg.players.length-1]} números. Cada uno tiene que descubrir el suyo.`},
+  {bg:'castillo',game:manos,how:'Poned cada uno un dedo en vuestra estrella, todos a la vez, y no lo levantéis hasta que se llene la barra.',intro:()=>'Segunda prueba. La puerta del castillo pesa muchísimo: solo se abre si la empujáis todos a la vez.'},
+  {bg:'casa',game:letras,how:'Arreglad las palabras del libro de hechizos.',intro:()=>'Tercera prueba. Pistachín ha desordenado las letras de su libro de hechizos. ¡A ponerlas en su sitio!'},
+  {bg:'playa',game:memoria,how:'Buscad las parejas dando la vuelta a dos cartas. Cada vez le toca a uno.',intro:()=>'Cuarta prueba, en la playa. Las olas han dado la vuelta a las cartas del duende. Hay que encontrar las parejas por turnos.'},
+  {bg:'bosque',game:campanas,how:'Repetid el orden de las campanas.',intro:()=>'Quinta prueba. Las campanas del bosque suenan en un orden secreto. Hay que escuchar muy bien y repetirlo.'},
+  {bg:'cielo',game:regalos,how:'Ordenad los regalos por su número.',intro:()=>'Última prueba. El trineo ha volcado y los regalos se han mezclado. Hay que ordenarlos por su número.'}];
+ET.forEach((e,i)=>{const n=i+1;
+  SC['p'+n]=()=>({bg:e.bg,who:TW(),text:e.intro(),ui:next('¡A por la prueba!','j'+n)});
+  SC['j'+n]=()=>({bg:e.bg,mini:true,quiet:true,text:e.how,ui:el=>e.game(el,()=>go('a'+n))});
+  SC['a'+n]=()=>({bg:e.bg,mini:true,text:`¡Prueba superada! Dentro había una nota de Pistachín que dice: «${spot(i).adiv}»`+(i?'':' Buscad la tarjeta por la casa y hacedle una foto con la tablet.'),ui:hunt6(i,n<6?'p'+(n+1):'ef1')})});
+
+function render(talk){const s=SC[cur](),sc=$('#scene');sc.classList.toggle('mini',!!s.mini);
+  const size=Math.max(64,Math.min(104,Math.floor((sc.clientWidth||600)/7)));
+  sc.innerHTML=bg(s.bg,s.extra||'')+`<div class="who">${s.mini?'':(s.who||[]).map(i=>chip(i,size)).join('')}</div>`;
+  $('#texto').textContent=s.text;const el=$('#acciones');el.innerHTML='';s.ui(el);drawRayos();
+  if(talk&&!s.quiet)narrate(s.text);
+  window.scrollTo({top:0,behavior:'smooth'})}
+function drawRayos(){$('#rayos').innerHTML=SH.map((s,i)=>shapeSvg('estrella',i<E.rayos?'#ffc83d':'#ffffff30','')).join('')}
+$('#irInicio').onclick=()=>{stopScan();stopAll();cur='inicio';saveE();render(true)};
+
+/* ---------- zona mayores ---------- */
+function drawMay(){
+  $('#jugBox').innerHTML=cfg.players.map((p,i)=>`<div class="pcard">${chip(i,56,'jf')}<div class="campos"><label class="lab" for="pj-n-${i}">Nombre</label><input type="text" id="pj-n-${i}" data-n="${i}" value="${esc(p.name)}" maxlength="20" placeholder="Nombre" autocomplete="off"><label class="lab" for="pj-l-${i}">Edad</label><select id="pj-l-${i}" data-l="${i}">${[1,2,3].map(l=>`<option value="${l}" ${p.lvl===l?'selected':''}>${LV[l]}</option>`).join('')}</select></div>${cfg.players.length>2?`<button class="mini" data-del="${i}">Quitar jugador</button>`:''}</div>`).join('')+(cfg.players.length<4?'<button class="mini" id="addJ">Añadir jugador</button>':'');
+  $('#tarBox').innerHTML=SH.map((s,i)=>{const c=cfg.spots[i],otro=c.k==='otro';return `<div class="trow">${shapeSvg(s.k,s.color,'')}<div class="campos"><label class="lab" for="sp-${i}">Tarjeta ${s.de} (letra ${s.letra})</label><select id="sp-${i}" data-sp="${i}">${SPOTS.map(o=>`<option value="${o.k}" ${o.k===c.k?'selected':''}>${esc(cap(o.lugar))}</option>`).join('')}<option value="otro" ${otro?'selected':''}>Otro sitio…</option></select>${otro?`<label class="lab" for="sl-${i}">Dónde está</label><input type="text" id="sl-${i}" data-sl="${i}" value="${esc(c.lugar)}" placeholder="Ej.: dentro del cesto de la ropa" maxlength="80" autocomplete="off"><label class="lab" for="sa-${i}">Tu adivinanza (opcional)</label><input type="text" id="sa-${i}" data-sa="${i}" value="${esc(c.adiv)}" placeholder="Ej.: Aquí duerme la ropa sucia" maxlength="200" autocomplete="off">`:`<p class="adiv">Oirán: «${esc(spot(i).adiv)}»</p>`}</div></div>`}).join('');
+  const P=$('#mayores');
+  P.querySelectorAll('[data-n]').forEach(x=>x.oninput=()=>{const i=+x.dataset.n;cfg.players[i].name=x.value.trim().slice(0,20);save();const f=x.closest('.pcard').querySelector('.jf');if(f)f.textContent=pn(i).charAt(0).toUpperCase()});
+  P.querySelectorAll('[data-l]').forEach(x=>x.onchange=()=>{cfg.players[+x.dataset.l].lvl=+x.value;save()});
+  P.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{cfg.players.splice(+x.dataset.del,1);save();drawMay()});
+  const add=$('#addJ');if(add)add.onclick=()=>{cfg.players.push({name:'',lvl:2});save();drawMay()};
+  P.querySelectorAll('[data-sp]').forEach(x=>x.onchange=()=>{const i=+x.dataset.sp;cfg.spots[i]={k:x.value,lugar:cfg.spots[i].lugar||'',adiv:cfg.spots[i].adiv||''};save();drawMay()});
+  P.querySelectorAll('[data-sl]').forEach(x=>x.oninput=()=>{cfg.spots[+x.dataset.sl].lugar=x.value.trim();save()});
+  P.querySelectorAll('[data-sa]').forEach(x=>x.oninput=()=>{cfg.spots[+x.dataset.sa].adiv=x.value.trim();save()})}
+function abrirMay(){stopScan();stopAll();drawMay();$('#mayores').classList.add('on')}
+$('#abrirMay').onclick=abrirMay;
+$('#cerrarMay').onclick=()=>{$('#mayores').classList.remove('on');render(false)};
+
+/* ---------- arranque ---------- */
+let guardada=null;try{guardada=JSON.parse(localStorage.getItem(K_PAR)||'null')}catch(e){}
+if(guardada&&guardada.E)E=Object.assign(fresh(),guardada.E);
+window.claude?.hot?.snapshot?.(()=>({cur,E}));
+const boot=d=>{if(d&&d.cur&&SC[d.cur]){cur=d.cur;if(d.E)E=Object.assign(fresh(),d.E)}
+  else if(guardada&&E.on&&SC[guardada.cur]&&Date.now()-guardada.t<30*60000)cur=guardada.cur;
+  render(false)};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+/* app instalable + pantalla encendida (igual que el juego principal) */
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+{const AWAKE=30*60*1000;let wl=null,lastTouch=Date.now();
+async function keepAwake(){if(!('wakeLock' in navigator)||document.visibilityState!=='visible'||Date.now()-lastTouch>AWAKE||wl)return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){}}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastTouch=Date.now();keepAwake()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',keepAwake);
+setInterval(()=>{if(wl&&Date.now()-lastTouch>AWAKE){wl.release().catch(()=>{});wl=null}},20000);
+keepAwake();}
+</script>
+</body>
+</html>
