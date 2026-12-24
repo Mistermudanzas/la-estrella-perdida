@@ -191,6 +191,19 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
 .dib .btn{font-size:19px;min-height:52px;padding:8px 18px}
 .escenario{position:relative;width:100%;height:clamp(300px,52vh,540px);border-radius:24px;overflow:hidden;background:var(--sky2)}
 .escenario>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.cartel{position:absolute;top:6%;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;margin:0;text-align:center;font-size:clamp(26px,5vw,54px);font-weight:800;color:var(--gold);background:#0b1030e0;border-radius:24px;padding:10px 28px;line-height:1.1;z-index:1}
+.bailan{position:absolute;left:0;right:0;bottom:9%;display:flex;justify-content:center;align-items:flex-end;gap:6%}
+.bailan>span{display:inline-block;transform-origin:50% 100%}
+.bailan.quietos>span{animation-play-state:paused}
+.puntos{display:flex;gap:10px;justify-content:center}
+.puntos i{width:18px;height:18px;border-radius:50%;background:#ffffff30}
+.puntos i.on{background:var(--gold)}
+.secreto{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border-radius:26px;padding:16px 40px;border:4px solid var(--gold)}
+.mim{font-size:120px;line-height:1.15}
+.secreto b{font-size:32px}
+.ops .emo{font-size:64px;line-height:1.15}
+.ops.mimops button{min-width:170px}
+.ops button.bien{border-color:var(--green);background:var(--deep)}
 .baile{position:absolute;left:0;right:0;bottom:7%;display:flex;justify-content:center;align-items:flex-end;gap:3%;padding:0 4%}
 .baile img{width:20%;max-height:44vh;object-fit:contain;transform-origin:50% 100%;filter:drop-shadow(0 6px 6px #0007)}
 #scene .baile{bottom:34%}
@@ -300,8 +313,15 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
     <h3>Más caras para los juegos</h3>
     <p class="help" id="carInfo"></p>
     <div class="grid" id="carBox"></div>
-    <h3>Dibujar en papel</h3>
-    <label class="check"><input type="checkbox" id="chkDib"><span>Incluir la prueba de dibujar en papel y hacerle una foto (hace falta papel y colores)</span></label>
+    <h3>Pruebas sin pantalla</h3>
+    <p class="help">En cada misión salen dos de estas tres: las que hace más que no se juegan.</p>
+    <label class="check"><input type="checkbox" id="chkDib"><span>Dibujar en papel y hacerle una foto (hace falta papel y colores)</span></label>
+    <label class="check"><input type="checkbox" id="chkBai"><span>Baile de las estatuas</span></label>
+    <label class="check"><input type="checkbox" id="chkMim"><span>Mímica</span></label>
+    <h3>Música del baile</h3>
+    <div class="campos"><label class="lab" for="selMus">Qué suena mientras bailan</label><select id="selMus"><option value="juego">La música del juego</option><option value="mia">Mi canción: un archivo de música de esta tablet</option><option value="fuera">Nada: la ponemos nosotros en el móvil o en un altavoz</option></select></div>
+    <p id="musBox" hidden><label class="mini" style="display:inline-block">Elegir canción<input type="file" accept="audio/*" hidden id="musFile"></label> <button class="mini" id="musProbar">Probar</button> <button class="mini" id="musQuitar">Quitar</button></p>
+    <p class="help" id="musNom"></p>
     <h3>Dónde escondes las tarjetas</h3>
     <p class="help">Elige sitios que existan en la casa donde vais a jugar. Si piden otra pista, el juego da una más fácil y, a la tercera, dice el sitio. Las adivinanzas que escribas tú las lee la voz de la tablet.</p>
     <p><button class="mini" id="azar">Escondites nuevos al azar</button></p>
@@ -428,6 +448,14 @@ const NT={
  letra_magica:'Y dentro del rayo había una letra mágica. Os hará falta al final.',
  ordenad3:'¡Tenéis los seis rayos, y las seis letras mágicas! Pero las letras están desordenadas. Ordenadlas entre todos para formar la palabra mágica.',
  otra_mision:'La próxima vez os espera una misión distinta, con pruebas nuevas.',
+ p_baile:'Pistachín ha montado una pista de baile, y quiere ver cómo se mueve el equipo. ¡Haced sitio, que vamos a bailar!',
+ j_baile:'¡Todos a bailar! Pero atentos: cuando la música se pare, hay que quedarse quietos como estatuas.',
+ estatuas:'¡Estatuas! ¡Que no se mueva nadie!',baile_otra:'¡Música otra vez!',baile_ok:'¡Qué bien bailáis! Pistachín no puede parar de aplaudir.',
+ p_mimica:'Pistachín se ha quedado sin voz de tanto reír, y ahora solo entiende los gestos. ¡Toca jugar a la mímica!',
+ j_mimica:'Uno hace mímica, sin hablar, y los demás tienen que adivinar qué es.',
+ mimica_mira:'Que nadie más mire la pantalla. Fíjate bien en lo que te ha tocado, y luego toca el botón.',
+ mimica_haz:'¡Ahora, hazlo con mímica! Sin hablar, y sin hacer ruidos. Los demás, tocad en la pantalla lo que creáis que es.',
+ mimica_no:'No es eso. Seguid mirando.',
  j1:'Para abrir el candado, cada uno tiene que descubrir su número.',
  j2:'Poned cada uno un dedo en vuestra estrella, todos a la vez, y no lo levantéis hasta que se llene la barra.',
  j3:'Hay que arreglar las palabras del libro de hechizos.',
@@ -489,11 +517,12 @@ const PCOL=['#ffc83d','#ff8fb1','#5ad1ff','#7fe0a8'];
 const MENU='index.html';
 const K_CFG='estrella-equipo-cfg',K_PAR='estrella-equipo-partida',K_HIS='estrella-equipo-hist',Q=new URLSearchParams(location.search);
 const uid=()=>Math.random().toString(36).slice(2,8);
-const DEF={players:[{id:'a',name:'',lvl:1},{id:'b',name:'',lvl:2},{id:'c',name:'',lvl:3}],extras:[],dibujo:true,spots:['nevera','sofa','zapatos','libros','mesa','arbol'].map(k=>({k,lugar:'',adiv:''})),listo:false};
+const DEF={players:[{id:'a',name:'',lvl:1},{id:'b',name:'',lvl:2},{id:'c',name:'',lvl:3}],extras:[],dibujo:true,baile:true,mimica:true,musica:'juego',cancion:'',spots:['nevera','sofa','zapatos','libros','mesa','arbol'].map(k=>({k,lugar:'',adiv:''})),listo:false};
 function merge(d){const c=JSON.parse(JSON.stringify(DEF));if(!d)return c;
   if(Array.isArray(d.players)&&d.players.length>=2)c.players=d.players.slice(0,4).map((p,i)=>({id:String(p&&p.id||'abcd'[i]).slice(0,12),name:String(p&&p.name||'').slice(0,20),lvl:[1,2,3].includes(p&&p.lvl)?p.lvl:2}));
   if(Array.isArray(d.extras))c.extras=d.extras.slice(0,8).filter(x=>x&&x.id).map(x=>({id:String(x.id).slice(0,12),name:String(x.name||'').slice(0,20)}));
-  if(typeof d.dibujo==='boolean')c.dibujo=d.dibujo;
+  for(const k of ['dibujo','baile','mimica'])if(typeof d[k]==='boolean')c[k]=d[k];
+  if(['juego','mia','fuera'].includes(d.musica))c.musica=d.musica;if(typeof d.cancion==='string')c.cancion=d.cancion.slice(0,60);
   if(Array.isArray(d.spots))d.spots.slice(0,6).forEach((s,i)=>{if(s&&(s.k==='otro'||spotDef(s.k)))c.spots[i]={k:s.k,lugar:String(s.lugar||''),adiv:String(s.adiv||'')}});
   c.listo=!!d.listo;return c}
 let cfg=merge(null);
@@ -520,7 +549,7 @@ async function mput(k,blob){if(media[k])URL.revokeObjectURL(media[k]);media[k]=U
 async function mdel(k){if(media[k]){URL.revokeObjectURL(media[k]);delete media[k]}
   try{const d=await idb(DBE);await new Promise(res=>{const t=d.transaction('m','readwrite');t.objectStore('m').delete(k);t.oncomplete=res;t.onerror=res})}catch(e){}}
 async function mload(n,pre){try{const d=await idb(n);await new Promise(res=>{const rq=d.transaction('m').objectStore('m').openCursor();
-    rq.onsuccess=()=>{const c=rq.result;if(!c)return res();const k=String(c.key);if(k.startsWith('foto:')||(!pre&&k.startsWith('dib:'))){if(c.value instanceof Blob)media[pre+k]=URL.createObjectURL(c.value)}c.continue()};rq.onerror=()=>res()})}catch(e){}}
+    rq.onsuccess=()=>{const c=rq.result;if(!c)return res();const k=String(c.key);if(k.startsWith('foto:')||(!pre&&(k.startsWith('dib:')||k==='musica'))){if(c.value instanceof Blob)media[pre+k]=URL.createObjectURL(c.value)}c.continue()};rq.onerror=()=>res()})}catch(e){}}
 let MAIN=null;try{MAIN=JSON.parse(localStorage.getItem('estrella2-cfg')||'null')}catch(e){}
 function fotoMain(name){if(!MAIN)return null;const s=slug(name);if(!s)return null;
   if(MAIN.nina&&slug(MAIN.nina.name)===s&&media['main:foto:n'])return media['main:foto:n'];
@@ -628,7 +657,7 @@ const turnoId=i=>{const k=slug(pn(i));return NOMS[k]?'nom_'+k:'turno'},nomId=i=>
 function despierta(){if(!sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=actx||new AC();if(actx.state==='suspended')actx.resume()}catch(e){}}
 addEventListener('pointerdown',despierta,{passive:true});
 function tono(f,d=.32){if(!sound||!actx)return;try{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
-$('#sonido').onclick=()=>{sound=!sound;if(!sound)stopAll();drawSound()};
+$('#sonido').onclick=()=>{sound=!sound;if(!sound){stopAll();paraDanza()}drawSound()};
 const drawSound=()=>{$('#sonido').innerHTML=sound?speakerSvg:muteSvg};drawSound();
 $('#repetir').innerHTML=speakerSvg+'<span>Otra vez</span>';
 $('#repetir').onclick=()=>{asegura();const s=SC[cur]();narrate(s.seq||{t:s.text})};
@@ -877,6 +906,60 @@ function puzle(el,fin){const C=caras(),DIB=shuffle(['castillo','bosque','playa',
       if(p.every((x,k)=>x===k)){ya=true;box.querySelector('.puz').classList.add('hecho');tono(880);setTimeout(()=>{if(box.isConnected)ok()},1300)}})},
   fin,'j_puzle')}
 
+/* ---------- baile de las estatuas y mímica: pruebas sin pantalla ---------- */
+/* música propia del juego para bailar, hecha con el sintetizador del navegador */
+function sinte(){if(!sound||!actx)return null;const ac=actx,out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
+  const sp=60/124/2,AC=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]],MEL=[0,2,1,2,0,2,1,2,0,1,2,1,2,1,0,1];
+  const rb=ac.createBuffer(1,Math.floor(ac.sampleRate*.2),ac.sampleRate),rd=rb.getChannelData(0);for(let i=0;i<rd.length;i++)rd[i]=Math.random()*2-1;
+  const env=(g,t,a,d,v)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+  const nota=(f,t,d,tipo,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.value=f;env(g,t,.01,d,v);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.06)};
+  const bombo=t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);env(g,t,.005,.16,.9);o.connect(g);g.connect(out);o.start(t);o.stop(t+.25)};
+  const chas=(t,v,hp)=>{const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=rb;f.type='highpass';f.frequency.value=hp;env(g,t,.003,.07,v);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+.15)};
+  let t0=ac.currentTime+.08,step=0,vivo=true,on=true;
+  const plan=()=>{if(!vivo||!on)return;if(t0<ac.currentTime)t0=ac.currentTime+.05;
+    while(t0<ac.currentTime+.2){const c=AC[Math.floor(step/16)%4],s=step%16;
+      if(s%4===0)bombo(t0);if(s%8===4)chas(t0,.35,1500);if(s%2===1)chas(t0,.12,6000);
+      nota(c[0]/2,t0,sp*.9,'triangle',.5);nota(c[MEL[s]]*2,t0,sp*.8,'square',.08);if(s%8===0)c.forEach(f=>nota(f,t0,sp*7,'sawtooth',.035));
+      t0+=sp;step++}};
+  const timer=setInterval(plan,40);plan();
+  return {pausa(){on=false},sigue(){on=true;plan()},vol(v){try{out.gain.setTargetAtTime(v,ac.currentTime,.05)}catch(e){}},stop(){vivo=false;clearInterval(timer);try{out.gain.setTargetAtTime(.0001,ac.currentTime,.03);setTimeout(()=>{try{out.disconnect()}catch(e){}},400)}catch(e){}}}}
+/* la canción que el mayor haya elegido de los archivos de la tablet */
+function cancion(){if(!sound||!media.musica)return null;const a=new Audio(media.musica);a.loop=true;a.play().catch(()=>{});
+  return {pausa(){a.pause()},sigue(){a.play().catch(()=>{})},vol(v){a.volume=Math.max(0,Math.min(1,v*2))},stop(){try{a.pause();a.removeAttribute('src');a.load()}catch(e){}}}}
+let danza=null;
+const paraDanza=()=>{if(danza){danza.stop();danza=null}};
+const musicaBaile=()=>cfg.musica==='fuera'?null:((cfg.musica==='mia'&&cancion())||sinte());
+const PASOS=[['robots','¡Bailad como robots!'],['pinguinos','¡Ahora, como pingüinos!'],['lenta','¡A cámara lenta!'],['saltos','¡Saltando sin parar!'],['manos','¡Con las manos arriba!'],['quema','¡Como si el suelo quemara!'],
+  ['vueltas','¡Dando vueltas!'],['monos','¡Bailad como monos!'],['puntillas','¡De puntillas, como bailarinas!'],['loco','¡Cada uno, su baile más loco!']];
+PASOS.forEach(([k,t])=>{NT['baile_'+k]=t});
+function baile(el,fin){const propia=cfg.musica==='mia'&&!!media.musica,R=propia?7:5,F=Q.get('rapido')?.06:1,pasos=shuffle(PASOS).slice(0,R),fuera=cfg.musica==='fuera';   /* con la canción propia el baile dura más */let r=0,vivo=true;const va=()=>vivo&&el.isConnected&&!!$('#cartel');
+  el.innerHTML=`<div class="escenario">${bg('final')}<p class="cartel" id="cartel">¡A bailar!</p><div class="bailan quietos" id="bailan">${TW().map(i=>`<span class="b${i%4+1}">${chip(i,96)}</span>`).join('')}</div></div><div class="puntos" id="puntos">${pasos.map(()=>'<i></i>').join('')}</div><p class="msg" id="msg">${fuera?'Poned vuestra canción en el móvil o en un altavoz, y tocad el botón.':'Subid el volumen y dejad sitio para bailar.'}</p><button class="btn" id="musica">¡Música!</button>`;
+  const cartel=t=>{$('#cartel').textContent=t},quietos=b=>$('#bailan').classList.toggle('quietos',b);
+  const decir=async(id,max)=>{if(danza)danza.vol(.12);await dicho(id,max);if(danza)danza.vol(.5)};
+  const ronda=async()=>{if(!va())return;const [k,t]=pasos[r];cartel(t);quietos(false);if(danza)danza.sigue();await decir('baile_'+k,6000);if(!va())return;
+    await wait(ri(11000,16000)*F);if(!va())return;
+    if(danza)danza.pausa();quietos(true);cartel('¡ESTATUAS!');tono(220,.5);await dicho('estatuas',5000);if(!va())return;await wait(3500*F);if(!va())return;
+    el.querySelectorAll('#puntos i')[r].classList.add('on');r++;
+    if(r<R){if(r===1){await dicho('baile_otra',4000);if(!va())return}return ronda()}
+    paraDanza();cartel('¡Bravo!');quietos(false);$('#msg').textContent='';await dicho('baile_ok',7000);if(!va())return;
+    const b=document.createElement('div');b.className='fila';b.innerHTML='<button class="btn ghost" id="otra">Bailar otra vez</button><button class="btn" id="sigue">¡Seguir la misión!</button>';el.appendChild(b);
+    $('#otra').onclick=()=>{vivo=false;baile(el,fin)};$('#sigue').onclick=()=>{vivo=false;fin()}};
+  $('#musica').onclick=()=>{$('#musica').remove();$('#msg').textContent=fuera?'Cuando oigáis «¡Estatuas!»… ¡todos quietos!':'Cuando pare la música… ¡estatuas!';stopAll();paraDanza();danza=musicaBaile();if(danza)danza.pausa();ronda()};
+  narrate('j_baile')}
+
+/* mímica: la tablet enseña en secreto qué hay que imitar y los demás tocan lo que creen que es */
+const MIMO={1:[['🐱','un gato'],['🐶','un perro'],['🐵','un mono'],['🐧','un pingüino'],['🐸','una rana'],['🐘','un elefante'],['🐰','un conejo'],['🦁','un león'],['🐍','una serpiente'],['🐔','una gallina'],['🐟','un pez'],['🐦','un pájaro']],
+  2:[['🦷','lavarse los dientes'],['🏊','nadar'],['🎸','tocar la guitarra'],['😴','dormir'],['⚽','jugar al fútbol'],['🚗','conducir un coche'],['🎣','pescar'],['🧹','barrer'],['🍳','cocinar'],['📸','hacer una foto'],['🚲','ir en bici'],['🎨','pintar un cuadro']],
+  3:[['🚀','un astronauta'],['🚒','un bombero'],['🧙','un mago'],['🤖','un robot'],['🦸','un superhéroe'],['🧛','un vampiro'],['🎅','Papá Noel'],['👑','un rey'],['🕵️','un detective'],['🧟','un zombi'],['👻','un fantasma'],['🤠','un vaquero']]};
+function mimica(el,fin){const colas={1:shuffle(MIMO[1]),2:shuffle(MIMO[2]),3:shuffle(MIMO[3])};
+  turnos(el,(i,lvl,box,ok)=>{const sol=colas[lvl].pop()||pick(MIMO[lvl]),ops=shuffle([sol,...shuffle(MIMO[lvl].filter(x=>x!==sol)).slice(0,5)]);let ya=false;
+    box.innerHTML=`<p class="q">Solo puede mirar ${esc(pn(i))}</p><div class="secreto"><span class="mim">${sol[0]}</span><b>${esc(cap(sol[1]))}</b></div><p class="msg">Que nadie más vea la pantalla.</p><button class="btn" id="listo">¡Ya lo tengo!</button>`;
+    narrate('mimica_mira');
+    $('#listo').onclick=()=>{box.innerHTML=`<p class="q">${esc(pn(i))} hace mímica. ¿Qué es?</p><div class="ops mimops">${ops.map((o,j)=>`<button data-j="${j}"><span class="emo">${o[0]}</span><small>${esc(cap(o[1]))}</small></button>`).join('')}</div><p class="msg" id="msg">Sin hablar y sin hacer ruidos.</p>`;
+      narrate('mimica_haz');
+      box.querySelectorAll('.ops button').forEach((b,j)=>b.onclick=()=>{if(ya)return;if(ops[j]===sol){ya=true;b.classList.add('bien');tono(880);setTimeout(()=>{if(box.isConnected)ok()},700)}else fallo(b,'mimica_no')})}},
+  fin,'j_mimica')}
+
 /* dibujos en papel que cobran vida y bailan juntos */
 const TEMAS=[['duende','un duende','Dibuja un duende, con su gorro y sus orejas de punta.'],['muneco','un muñeco de nieve','Dibuja un muñeco de nieve, con bufanda y nariz de zanahoria.'],['reno','un reno','Dibuja un reno, con sus cuernos y la nariz roja.'],
   ['noel','Papá Noel','Dibuja a Papá Noel, con su barba blanca y su saco de regalos.'],['rey','un rey mago','Dibuja un rey mago, con su corona y su capa.'],['estrella','una estrella con cara','Dibuja una estrella con cara, brazos y piernas.'],
@@ -986,14 +1069,16 @@ const JUEGOS={
   letras:{cat:'letras',bg:'casa',fn:letras,j:'j3'},nombre:{cat:'letras',bg:'casa',fn:nombre,j:'j_nombre'},
   memoria:{cat:'foto',bg:'playa',fn:memoria,j:'j4'},misterio:{cat:'foto',bg:'castillo',fn:misterio,j:'j_misterio'},puzle:{cat:'foto',bg:'casa',fn:puzle,j:'j_puzle'},
   campanas:{cat:'ojo',bg:'bosque',fn:campanas,j:'j5'},intruso:{cat:'ojo',bg:'playa',fn:intruso,j:'j_intruso'},atrapa:{cat:'ojo',bg:'castillo',fn:atrapa,j:'j_atrapa'},
-  dibujo:{cat:'arte',bg:'casa',fn:dibujo,j:'j_dibujo'}};
+  dibujo:{cat:'activa',bg:'casa',fn:dibujo,j:'j_dibujo'},baile:{cat:'activa',bg:'final',fn:baile,j:'j_baile'},mimica:{cat:'activa',bg:'casa',fn:mimica,j:'j_mimica'}};
 const PLAN0=['candado','manos','letras','memoria','campanas','regalos'];
 function planJuegos(){const f=(Q.get('plan')||'').split(',').filter(k=>JUEGOS[k]);if(f.length===6)return f;
   const H=hist(),edad=k=>H.g[k]||0,orden=a=>shuffle(a).sort((x,y)=>edad(x)-edad(y)),cats={};
-  for(const k in JUEGOS)if(k!=='dibujo'||cfg.dibujo)(cats[JUEGOS[k].cat]=cats[JUEGOS[k].cat]||[]).push(k);
-  const plan=Object.values(cats).map(a=>orden(a)[0]);
-  if(plan.length<6)plan.push(orden(Object.keys(JUEGOS).filter(k=>!plan.includes(k)&&['num','foto','ojo'].includes(JUEGOS[k].cat)))[0]);
-  let p=plan;for(let t=0;t<40;t++){p=shuffle(plan);if(p[0]!=='dibujo'&&p.every((k,i)=>!i||JUEGOS[k].cat!==JUEGOS[p[i-1]].cat))break}
+  const act=orden(['dibujo','baile','mimica'].filter(k=>cfg[k])).slice(0,2);                 /* dos pruebas sin pantalla por misión */
+  for(const k in JUEGOS)if(JUEGOS[k].cat!=='activa')(cats[JUEGOS[k].cat]=cats[JUEGOS[k].cat]||[]).push(k);
+  const pant=orden(Object.values(cats).map(a=>orden(a)[0])).slice(0,6-act.length);          /* el resto, una de cada familia: primero las que hace más que no salen */
+  if(pant.length+act.length<6)pant.push(orden(Object.keys(JUEGOS).filter(k=>!pant.includes(k)&&['num','foto','ojo'].includes(JUEGOS[k].cat)))[0]);
+  const plan=[...pant,...act];let p=plan;
+  for(let t=0;t<80;t++){p=shuffle(plan);if(JUEGOS[p[0]].cat!=='activa'&&p.every((k,i)=>!i||JUEGOS[k].cat!==JUEGOS[p[i-1]].cat))break}
   return p}
 function nuevaMision(){const H=hist(),todas=PALABRAS.map(p=>p[0]),qw=(Q.get('palabra')||'').toUpperCase();E.n=H.n+1;E.cap=(E.n-1)%CAPS.length;E.plan=planJuegos();
   const libres=todas.filter(w=>!H.w.slice(-(todas.length-1)).includes(w));E.word=todas.includes(qw)?qw:H.n?pick(libres.length?libres:todas):'EQUIPO';
@@ -1009,7 +1094,7 @@ for(let n=1;n<=6;n++){const i=n-1,G=()=>JUEGOS[E.plan[i]];
   SC['a'+n]=()=>{const c=cfg.spots[i]||{},pre=c.k&&c.k!=='otro'&&spotDef(c.k),sp=spot(i);
     return {bg:G().bg,mini:true,seq:['nota',pre?'a_'+c.k:(c.adiv?{t:sp.adiv}:'sin_adiv'),i?null:'buscad'],text:`${NT.nota} «${sp.adiv}»`+(i?'':' '+NT.buscad),ui:hunt6(i,n<6?'p'+(n+1):'ef1')}}}
 
-function render(talk){asegura();const s=SC[cur](),sc=$('#scene');sc.classList.toggle('mini',!!s.mini);
+function render(talk){asegura();paraDanza();const s=SC[cur](),sc=$('#scene');sc.classList.toggle('mini',!!s.mini);
   const size=Math.max(64,Math.min(104,Math.floor((sc.clientWidth||600)/7)));
   sc.innerHTML=bg(s.bg,s.extra||'')+(s.over||'')+`<div class="who">${s.mini?'':(s.who||[]).map(i=>chip(i,size)).join('')}</div>`;
   $('#texto').textContent=s.text;const el=$('#acciones');el.innerHTML='';s.ui(el);drawRayos();
@@ -1028,7 +1113,13 @@ function drawMay(){const H=hist(),C=caras(),delCuento=C.filter(c=>c.de==='cuento
   $('#jugBox').innerHTML=cfg.players.map((p,i)=>`<div class="pcard"><label class="fotobtn">${chip(i,64,'jf')}<small>Foto</small><input type="file" accept="image/*" hidden data-foto="${i}"></label><div class="campos"><label class="lab" for="pj-n-${i}">Nombre</label><input type="text" id="pj-n-${i}" data-n="${i}" value="${esc(p.name)}" maxlength="20" placeholder="Nombre" autocomplete="off"><label class="lab" for="pj-l-${i}">Edad</label><select id="pj-l-${i}" data-l="${i}">${[1,2,3].map(l=>`<option value="${l}" ${p.lvl===l?'selected':''}>${LV[l]}</option>`).join('')}</select></div><div class="fila2">${media['foto:'+p.id]?`<button class="mini" data-nofoto="${i}">Quitar foto</button>`:''}${cfg.players.length>2?`<button class="mini" data-del="${i}">Quitar jugador</button>`:''}</div></div>`).join('')+(cfg.players.length<4?'<button class="mini" id="addJ">Añadir jugador</button>':'');
   $('#carInfo').textContent='Abuelos, padres, tíos… Sus caras salen en el memory y en la foto misteriosa junto a las de los jugadores.'+(delCuento.length?` Ya se usan las fotos del cuento principal: ${delCuento.join(', ')}.`:'');
   $('#carBox').innerHTML=cfg.extras.map((x,j)=>`<div class="pcard"><label class="fotobtn"><span class="face sm" style="width:64px;height:64px;background:#c9a3ff;font-size:32px">${media['foto:x'+x.id]?`<img src="${media['foto:x'+x.id]}" alt="">`:'+'}</span><small>Foto</small><input type="file" accept="image/*" hidden data-xfoto="${j}"></label><div class="campos"><label class="lab" for="xn-${j}">Nombre</label><input type="text" id="xn-${j}" data-xn="${j}" value="${esc(x.name)}" maxlength="20" placeholder="Ej.: Àvia Teresa" autocomplete="off"></div><div class="fila2"><button class="mini" data-xdel="${j}">Quitar</button></div></div>`).join('')+(cfg.extras.length<8?'<button class="mini" id="addX">Añadir una cara</button>':'');
-  $('#chkDib').checked=!!cfg.dibujo;$('#chkDib').onchange=e=>{cfg.dibujo=e.target.checked;save()};
+  [['#chkDib','dibujo'],['#chkBai','baile'],['#chkMim','mimica']].forEach(([q,k])=>{$(q).checked=!!cfg[k];$(q).onchange=e=>{cfg[k]=e.target.checked;save()}});
+  $('#selMus').value=cfg.musica;$('#selMus').onchange=e=>{cfg.musica=e.target.value;save();drawMay()};
+  $('#musBox').hidden=cfg.musica!=='mia';$('#musQuitar').hidden=$('#musProbar').hidden=!media.musica;
+  $('#musNom').textContent=cfg.musica==='mia'?(media.musica?`Canción elegida: ${cfg.cancion||'archivo de audio'}. Se guarda solo en esta tablet.`:'Aún no hay canción elegida: mientras tanto sonará la música del juego.'):cfg.musica==='fuera'?'La tablet no pondrá música: solo dirá los pasos y avisará de las estatuas.':'';
+  $('#musFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>60e6){$('#musNom').textContent='Ese archivo es demasiado grande.';return}await mput('musica',f);cfg.cancion=f.name.slice(0,60);save();drawMay()};
+  $('#musQuitar').onclick=async()=>{await mdel('musica');cfg.cancion='';save();drawMay()};
+  $('#musProbar').onclick=()=>{if(!media.musica)return;const a=new Audio(media.musica);a.play().catch(()=>{$('#musNom').textContent='La tablet no puede reproducir ese archivo. Prueba con un MP3.'});setTimeout(()=>{try{a.pause()}catch(e){}},8000)};
   $('#avisoSp').hidden=!(H.sp.length&&cfg.spots.every((s,i)=>s.k===H.sp[i]));$('#azar').onclick=azar;
   $('#tarBox').innerHTML=SH.map((s,i)=>{const c=cfg.spots[i],otro=c.k==='otro';return `<div class="trow">${shapeSvg(s.k,s.color,'')}<div class="campos"><label class="lab" for="sp-${i}">Tarjeta ${s.de}</label><select id="sp-${i}" data-sp="${i}">${SPOTS.map(o=>`<option value="${o.k}" ${o.k===c.k?'selected':''}>${esc(cap(o.lugar))}</option>`).join('')}<option value="otro" ${otro?'selected':''}>Otro sitio…</option></select>${otro?`<label class="lab" for="sl-${i}">Dónde está</label><input type="text" id="sl-${i}" data-sl="${i}" value="${esc(c.lugar)}" placeholder="Ej.: dentro del cesto de la ropa" maxlength="80" autocomplete="off"><label class="lab" for="sa-${i}">Tu adivinanza (opcional)</label><input type="text" id="sa-${i}" data-sa="${i}" value="${esc(c.adiv)}" placeholder="Ej.: Aquí duerme la ropa sucia" maxlength="200" autocomplete="off">`:`<p class="adiv">Oirán: «${esc(spot(i).adiv)}»</p>`}</div></div>`}).join('');
   const P=$('#mayores');
@@ -1045,7 +1136,7 @@ function drawMay(){const H=hist(),C=caras(),delCuento=C.filter(c=>c.de==='cuento
   P.querySelectorAll('[data-sp]').forEach(x=>x.onchange=()=>{const i=+x.dataset.sp;cfg.spots[i]={k:x.value,lugar:cfg.spots[i].lugar||'',adiv:cfg.spots[i].adiv||''};save();drawMay()});
   P.querySelectorAll('[data-sl]').forEach(x=>x.oninput=()=>{cfg.spots[+x.dataset.sl].lugar=x.value.trim();save()});
   P.querySelectorAll('[data-sa]').forEach(x=>x.oninput=()=>{cfg.spots[+x.dataset.sa].adiv=x.value.trim();save()})}
-function abrirMay(){stopScan();stopAll();drawMay();$('#mayores').classList.add('on')}
+function abrirMay(){stopScan();stopAll();paraDanza();drawMay();$('#mayores').classList.add('on')}
 $('#abrirMay').onclick=abrirMay;
 $('#cerrarMay').onclick=()=>{$('#mayores').classList.remove('on');render(false)};
 
