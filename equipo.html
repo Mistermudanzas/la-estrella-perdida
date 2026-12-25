@@ -266,6 +266,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
 #mayores h2{font-size:32px;margin:0;color:var(--gold);line-height:1.1}
 #mayores h3{font-size:24px;margin:26px 0 6px}
 #mayores p.help{color:var(--mute);margin:0 0 12px;font-size:16px;max-width:70ch}
+.ver{width:100%;text-align:center;margin:0;font-size:14px;color:var(--mute)}
 #mayores ol{margin:0;padding-left:22px;max-width:70ch}
 #mayores li{margin:6px 0}
 .cab{position:sticky;top:0;background:var(--sky);padding:8px 0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -299,6 +300,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
   <div class="wrap">
     <div class="cab"><h2>Zona mayores</h2><button class="btn" id="cerrarMay" style="font-size:20px;min-height:52px">Volver al juego</button></div>
     <p class="help">Todo se guarda solo en esta tablet, también las fotos: no se suben a internet.</p>
+    <p class="help"><span id="verMay"></span> <button class="mini" id="btnAct">Buscar actualización</button></p>
     <h3>Cómo se prepara</h3>
     <ol>
       <li>Imprime y recorta las seis tarjetas del PDF. Sirven para todas las partidas.</li>
@@ -515,6 +517,7 @@ const slug=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const LV=['','Pequeña: 4 o 5 años','Mediana: 6 o 7 años','Mayor: 8 años o más'];
 const PCOL=['#ffc83d','#ff8fb1','#5ad1ff','#7fe0a8'];
 const MENU='index.html';
+const VER=8;   /* número de versión que se ve en la pantalla de inicio y en la zona de mayores */
 const K_CFG='estrella-equipo-cfg',K_PAR='estrella-equipo-partida',K_HIS='estrella-equipo-hist',Q=new URLSearchParams(location.search);
 const uid=()=>Math.random().toString(36).slice(2,8);
 const DEF={players:[{id:'a',name:'',lvl:1},{id:'b',name:'',lvl:2},{id:'c',name:'',lvl:3}],extras:[],dibujo:true,baile:true,mimica:true,musica:'juego',cancion:'',spots:['nevera','sofa','zapatos','libros','mesa','arbol'].map(k=>({k,lugar:'',adiv:''})),listo:false};
@@ -1045,7 +1048,7 @@ const caida='<g class="fall" style="transform-origin:640px 60px"><polygon fill="
 const SC={
   inicio:()=>{const sigue=E.on&&E.at&&!!SC[E.at];
     return {bg:'cielo',who:conNombres()?TW():[],seq:[sigue?'sigue':'inicio'],text:sigue?`La misión del equipo está a medias: lleváis ${E.rayos} de 6 rayos. ¿Seguís donde lo dejasteis?`:NT.inicio,
-      ui:el=>{el.innerHTML=(sigue?'<button class="btn" id="b1">Seguir la misión</button><button class="btn ghost" id="b2">Empezar de cero</button>':'<button class="btn" id="b2">¡Empezar la misión!</button>')+(MENU?'<a class="btn ghost" id="b3" style="text-decoration:none" href="'+MENU+'">Volver al menú</a>':'');
+      ui:el=>{el.innerHTML=(sigue?'<button class="btn" id="b1">Seguir la misión</button><button class="btn ghost" id="b2">Empezar de cero</button>':'<button class="btn" id="b2">¡Empezar la misión!</button>')+(MENU?'<a class="btn ghost" id="b3" style="text-decoration:none" href="'+MENU+'">Volver al menú</a>':'')+`<p class="ver" id="ver">Versión ${VER}${navigator.onLine===false?' · sin conexión: se usa la versión guardada en la tablet':''}</p>`;
         if(sigue)$('#b1').onclick=()=>go(E.at);
         $('#b2').onclick=()=>{E=fresh();if(cfg.listo&&conNombres()){nuevaMision();go('e1')}else go('quien')}}}},
   quien:()=>{const otra=conNombres()&&hist().n>0;return {bg:'casa',who:conNombres()?TW():[],seq:conNombres()?[otra?'reesconder':null,'listos']:['mayor'],text:conNombres()?`Juegan ${nombres()}. ${otra?NT.reesconder+' ':''}${NT.listos}`:NT.mayor,
@@ -1105,10 +1108,15 @@ $('#irInicio').onclick=()=>{stopScan();stopAll();cur='inicio';saveE();render(tru
 
 /* ---------- zona mayores ---------- */
 const avisoMay=t=>{const e=$('#infoMay');if(e)e.textContent=t};
+/* vuelve a pedir el juego a internet; si no hay conexión, lo dice */
+async function actualizar(){const d=$('#verMay');if(navigator.onLine===false){d.textContent=`Versión ${VER}. La tablet no tiene internet: conéctala al wifi o a los datos del móvil y vuelve a probar.`;return}
+  d.textContent='Buscando la versión nueva…';try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update()}catch(e){}
+  location.reload()}
 async function ponFoto(k,file){const cv=await openCrop(file);if(!cv)return;await mput(k,await aBlob(cv,'image/jpeg',.85));drawMay()}
 function azar(){const H=hist(),antes=new Set([...H.sp,...cfg.spots.map(s=>s.k)]);let pool=SPOTS.filter(s=>!antes.has(s.k));if(pool.length<6)pool=SPOTS.filter(s=>!cfg.spots.some(c=>c.k===s.k));
   cfg.spots=shuffle(pool).slice(0,6).map(s=>({k:s.k,lugar:'',adiv:''}));save();drawMay()}
 function drawMay(){const H=hist(),C=caras(),delCuento=C.filter(c=>c.de==='cuento').map(c=>c.name);
+  $('#verMay').textContent=`Versión ${VER}.`;$('#btnAct').onclick=actualizar;
   avisoMay(H.n?`En esta tablet se han jugado ${H.n} ${H.n===1?'misión':'misiones'}. En cada una cambian las pruebas, el capítulo del cuento y la palabra final.`:'En cada misión cambian las pruebas, el capítulo del cuento y la palabra final.');
   $('#jugBox').innerHTML=cfg.players.map((p,i)=>`<div class="pcard"><label class="fotobtn">${chip(i,64,'jf')}<small>Foto</small><input type="file" accept="image/*" hidden data-foto="${i}"></label><div class="campos"><label class="lab" for="pj-n-${i}">Nombre</label><input type="text" id="pj-n-${i}" data-n="${i}" value="${esc(p.name)}" maxlength="20" placeholder="Nombre" autocomplete="off"><label class="lab" for="pj-l-${i}">Edad</label><select id="pj-l-${i}" data-l="${i}">${[1,2,3].map(l=>`<option value="${l}" ${p.lvl===l?'selected':''}>${LV[l]}</option>`).join('')}</select></div><div class="fila2">${media['foto:'+p.id]?`<button class="mini" data-nofoto="${i}">Quitar foto</button>`:''}${cfg.players.length>2?`<button class="mini" data-del="${i}">Quitar jugador</button>`:''}</div></div>`).join('')+(cfg.players.length<4?'<button class="mini" id="addJ">Añadir jugador</button>':'');
   $('#carInfo').textContent='Abuelos, padres, tíos… Sus caras salen en el memory y en la foto misteriosa junto a las de los jugadores.'+(delCuento.length?` Ya se usan las fotos del cuento principal: ${delCuento.join(', ')}.`:'');
